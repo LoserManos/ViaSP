@@ -131,7 +131,7 @@ O build lê essas variáveis no momento em que é gerado. Depois de alterar algu
 | Acompanhar os logs | `journalctl --user -u viasp-backend -f` |
 | Reiniciar o backend (por exemplo, depois de mudar o `.env`) | `systemctl --user restart viasp-backend` |
 | Atualizar o sistema | `git pull && infra/totem/instalar.sh` |
-| Sair do quiosque para manutenção | Teclado físico: `Ctrl+Alt+F3` (terminal) ou acesso por SSH; `pkill -f abrir-quiosque.sh; pkill chromium` |
+| Sair do quiosque para manutenção | Teclado: `Ctrl+Alt+F3` (terminal) ou acesso por SSH; `pkill -f abrir-quiosque.sh; pkill chromium` |
 | Desinstalar | `systemctl --user disable --now viasp-backend`; `rm ~/.config/systemd/user/viasp-backend.service ~/.config/autostart/viasp-quiosque.desktop` |
 
 ### Solução de problemas
@@ -146,18 +146,18 @@ O build lê essas variáveis no momento em que é gerado. Depois de alterar algu
 
 ## 6. Roteiro de teste manual do quiosque (ISS-22.2)
 
-Execute na tela touch do totem depois da instalação e registre o resultado no PR ou na issue #73.
+Execute em um PC com Linux depois da instalação, usando mouse e teclado, e registre o resultado no PR ou na issue #73. O grupo não tem acesso a um totem físico, então o roteiro simula o uso no PC.
 
 | # | Ação | Resultado esperado | Passou? |
 | :--- | :--- | :--- | :--- |
-| 1 | Ligar o equipamento | Sem nenhuma ação, a tela inicial do ViaSP aparece em tela cheia, sem barra de endereço nem abas | ☐ |
-| 2 | Tocar e segurar sobre uma linha e sobre um texto | Nenhum menu de contexto e nenhuma seleção de texto | ☐ |
-| 3 | Fazer gesto de pinça e duplo toque | A interface não muda de zoom | ☐ |
-| 4 | Arrastar da borda esquerda para a direita | O navegador não volta de página | ☐ |
-| 5 | Teclado físico: `Ctrl+L`, `Ctrl+T`, `Ctrl+N`, `F11`, `Ctrl` + `+`/`-` | Nada sai do app, não abre outra página e o zoom não muda | ☐ |
-| 6 | Teclado físico: `Alt+F4` ou `Ctrl+W` | O navegador fecha e reabre sozinho em poucos segundos, na tela inicial | ☐ |
+| 1 | Ligar ou reiniciar o PC e esperar o login automático | Sem nenhuma ação, a tela inicial do ViaSP aparece em tela cheia, sem barra de endereço nem abas | ☐ |
+| 2 | Clicar com o botão direito sobre uma linha e sobre um texto | Nenhum menu de contexto e nenhuma seleção de texto | ☐ |
+| 3 | `Ctrl` + roda do mouse e duplo clique | A interface não muda de zoom | ☐ |
+| 4 | Arrastar uma linha ou um ícone com o mouse; `Alt+←` | Nada é arrastado e o navegador não volta de página | ☐ |
+| 5 | Teclado: `Ctrl+L`, `Ctrl+T`, `Ctrl+N`, `F11`, `Ctrl` + `+`/`-` | Nada sai do app, não abre outra página e o zoom não muda | ☐ |
+| 6 | Teclado: `Alt+F4` ou `Ctrl+W` | O navegador fecha e reabre sozinho em poucos segundos, na tela inicial | ☐ |
 | 7 | Digitar no campo de busca pelo teclado virtual | A busca funciona normalmente | ☐ |
-| 8 | Abrir uma linha e não tocar por 60 s | O aviso aparece e depois a tela volta ao início, com a busca limpa (US04) | ☐ |
+| 8 | Abrir uma linha e não usar mouse nem teclado por 60 s | O aviso aparece e depois a tela volta ao início, com a busca limpa (US04) | ☐ |
 | 9 | Parar o backend (`systemctl --user kill viasp-backend`) | A tela mostra "Sem conexão no momento"; o serviço volta sozinho em segundos e "Tentar novamente" recupera os dados (US08) | ☐ |
 | 10 | Desligar a rede | Os avisos de falha aparecem; os últimos dados continuam marcados como desatualizados (US08) | ☐ |
-| 11 | Reiniciar o equipamento (`sudo reboot`) | O totem volta sozinho para a tela inicial, como no item 1 | ☐ |
+| 11 | Reiniciar o PC (`sudo reboot`) | O totem volta sozinho para a tela inicial, como no item 1 | ☐ |
