@@ -10,6 +10,9 @@ jobs:
   backend-lint-and-test:
     name: Backend (Ruff & Pytest)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     defaults:
       run:
         working-directory: backend
@@ -35,8 +38,26 @@ jobs:
       - name: Verificar lint com Ruff
         run: ruff check .
 
-      - name: Executar suíte de testes com Pytest
-        run: pytest
+      - name: Executar suíte de testes com Pytest (com cobertura)
+        run: pytest --cov --cov-report=term-missing --cov-report=xml
+
+      - name: Publicar resumo da cobertura
+        if: always()
+        run: |
+          if [ -f .coverage ]; then
+            {
+              echo "### Cobertura do backend"
+              echo
+              coverage report --format=markdown
+            } | tee coverage-backend.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Comentar a cobertura no PR
+        if: always() && github.event_name == 'pull_request' && hashFiles('backend/coverage-backend.md') != ''
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: cobertura-backend
+          path: backend/coverage-backend.md
 
   frontend-lint-and-test:
     name: Frontend (ESLint, Prettier & Vitest)

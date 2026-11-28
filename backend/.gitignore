@@ -2,3 +2,10 @@
 *.db-journal
 *.db-wal
 *.db-shm
+
+# Cobertura (pytest-cov)
+.coverage
+.coverage.*
+coverage.xml
+coverage-backend.md
+htmlcov/

@@ -90,12 +90,12 @@ Nenhum dado de teste contém o token da SPTrans. Há um teste dedicado (`test_re
 
 ### 7.1 Metas de cobertura
 
-| Módulo | Meta | Medição atual (28/11/2026) |
+| Módulo | Meta | Medição atual (28/11/2026, após a ISS-29) |
 | :--- | :--- | :--- |
-| Backend — `app/dominio` | ≥ 80% | 96% |
-| Backend — `app/servicos` | ≥ 80% | 93% (`cliente_sptrans` 96%, `servico_consulta` 89%) |
-| Backend — total (`app`) | ≥ 80% | 90% |
-| Backend — `app/persistencia/repositorio_paradas.py` | ≥ 80% | **56%** (lacuna a fechar na ISS-29.2) |
+| Backend — `app/dominio` | ≥ 80% | 100% |
+| Backend — `app/servicos` | ≥ 80% | 94% (`cliente_sptrans` 96%, `servico_consulta` 90%) |
+| Backend — total (`app`) | ≥ 80% (bloqueia o CI via `fail_under`) | 96% |
+| Backend — `app/persistencia/repositorio_paradas.py` | ≥ 80% | 100% (era 56%) |
 | Frontend — `src/servicos` e `src/hooks` | ≥ 80% | a medir (ISS-30) |
 | Frontend — telas e componentes | ≥ 70% | a medir (ISS-30) |
 
@@ -204,9 +204,8 @@ Legenda: ✅ teste existente na `main` · 🔲 planejado (issue indicada) · **M
 
 | Lacuna | Ação | Issue |
 | :--- | :--- | :--- |
-| Cobertura não aparece no CI | Configurar `pytest-cov` e `@vitest/coverage-v8` e publicar o relatório no PR | ISS-29.1 (#76), ISS-30 (#77) |
-| `repositorio_paradas.py` com 56% de cobertura | Testar a importação do GTFS com arquivos inválidos ou incompletos e a busca de linhas da parada | ISS-29.2 (#76) |
-| Não há teste de contrato com a API real | Criar teste marcado com `@pytest.mark.integration` e registrar a execução | ISS-29.4 (#76) |
+| Cobertura do frontend não aparece no CI | Configurar `@vitest/coverage-v8` e publicar o relatório no PR (o backend já publica desde a ISS-29.1) | ISS-30 (#77) |
+| Teste de contrato com a API real (`tests/test_contrato_sptrans.py`) ainda sem execução bem-sucedida registrada: em 28/11/2026 a API respondeu 403 da Cloudflare a partir da máquina de desenvolvimento, mesmo sem token | Rodar `pytest -m integration -v` de outra rede, em horário de operação, e registrar o resultado | ISS-29.4 (#76) |
 | Testes de inatividade ainda não estão na `main` | Mergear o PR #107 | ISS-21 (#72) |
 | Não há testes no navegador | Configurar o Playwright com backend de teste e escrever um cenário por critério, com o ID da US no nome | ISS-31 (#78) |
 | `backend/tests/teste_servico_consulta.py` duplica o prefixo de `test_servico_consulta.py` | Unificar os arquivos na varredura de refatoração | ISS-33 (#80) |
