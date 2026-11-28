@@ -22,10 +22,13 @@ import './TelaInicio.css'
  * @param {(linha: object) => void} props.aoSelecionarLinha - Disparado ao selecionar uma linha.
  * @param {() => void} [props.aoAbrirMapa] - Ação para abrir mapa dos arredores.
  * @param {boolean} [props.retrato=false] - Totem em pé: mostra mais linhas de início.
+ * @param {(houveInteracao: boolean) => void} [props.aoAlterarInteracao] - Informa se há
+ *   busca digitada, teclado aberto ou lista expandida a limpar por inatividade (ISS-21).
  */
 export function TelaInicio({
   aoSelecionarLinha,
   aoAbrirMapa,
+  aoAlterarInteracao,
   retrato = false,
   intervaloPollingMs = 30000,
 }) {
@@ -44,6 +47,11 @@ export function TelaInicio({
   const [mostrarTodas, setMostrarTodas] = useState(false)
   const [horarioAtualizacao, setHorarioAtualizacao] = useState('')
   const limiteLinhas = retrato ? 6 : 5
+  const houveInteracao = termoBusca !== '' || tecladoAberto || mostrarTodas
+
+  useEffect(() => {
+    aoAlterarInteracao?.(houveInteracao)
+  }, [houveInteracao, aoAlterarInteracao])
 
   const carregarPrevisoes = async (listaLinhas) => {
     if (

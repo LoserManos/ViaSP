@@ -1,0 +1,25 @@
+.viasp-aviso-inatividade {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--espacamento-lg);
+  background-color: rgba(15, 23, 42, 0.55);
+}
+
+.viasp-aviso-inatividade__cartao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacamento-sm);
+  max-width: 560px;
+  padding: var(--espacamento-xl) var(--espacamento-lg);
+  text-align: center;
+  box-shadow: var(--sombra-elevada);
+}
+
+.viasp-aviso-inatividade__cartao .viasp-botao {
+  margin-top: var(--espacamento-sm);
+}

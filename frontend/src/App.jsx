@@ -1,6 +1,8 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { CabecalhoTotem } from './componentes/layout/CabecalhoTotem'
 import { RodapeTotem } from './componentes/layout/RodapeTotem'
+import { AvisoInatividade } from './componentes/feedback/AvisoInatividade'
+import { useInatividade } from './hooks/useInatividade'
 import { TelaInicio } from './telas/TelaInicio'
 import { TelaDetalheLinha } from './telas/TelaDetalheLinha'
 import { TelaMapa } from './telas/TelaMapa'
@@ -14,13 +16,20 @@ const SeletorParada = lazy(() =>
   }))
 )
 
+const TEMPO_INATIVIDADE_MS =
+  (Number(import.meta.env?.VITE_INATIVIDADE_SEGUNDOS) || 60) * 1000
+const AVISO_INATIVIDADE_MS = 10000
+
 /**
  * Componente principal do Totem com navegação por estado (ISS-14.2).
  * Como o totem opera em modo quiosque (tela cheia sem barra de endereços),
  * a navegação não utiliza rotas por URL, e sim uma máquina de estados com
  * botão de voltar sempre acessível.
  */
-function App() {
+function App({
+  tempoInatividadeMs = TEMPO_INATIVIDADE_MS,
+  avisoInatividadeMs = AVISO_INATIVIDADE_MS,
+}) {
   const [navegacao, setNavegacao] = useState(() => {
     if (typeof window !== 'undefined' && window.location.hash === '#mapa') {
       return { tela: 'mapa', params: {} }
@@ -31,6 +40,8 @@ function App() {
   const [seletorAberto, setSeletorAberto] = useState(false)
   // Muda quando a parada é trocada no modo dev, para a tela inicial recarregar as linhas
   const [versaoParada, setVersaoParada] = useState(0)
+  const [versaoReset, setVersaoReset] = useState(0)
+  const [inicioComInteracao, setInicioComInteracao] = useState(false)
   const modoDev = import.meta.env.DEV && !estaUsandoMocks()
   // Totem em pé (ex.: 1080×1920) usa layout vertical e escala maior
   const [retrato, setRetrato] = useState(false)
@@ -98,6 +109,20 @@ function App() {
     }
   }
 
+  const voltarPorInatividade = useCallback(() => {
+    setNavegacao({ tela: 'inicio', params: {} })
+    setInicioComInteracao(false)
+    setVersaoReset((versao) => versao + 1)
+  }, [])
+
+  const inatividade = useInatividade({
+    tempoMs: tempoInatividadeMs,
+    avisoMs: avisoInatividadeMs,
+    ativo:
+      !seletorAberto && (navegacao.tela !== 'inicio' || inicioComInteracao),
+    aoExpirar: voltarPorInatividade,
+  })
+
   const trocarParada = (totem) => {
     setParada(totem.parada)
     setVersaoParada((versao) => versao + 1)
@@ -119,8 +144,9 @@ function App() {
         <main className="viasp-app__conteudo">
           {navegacao.tela === 'inicio' && (
             <TelaInicio
-              key={versaoParada}
+              key={`${versaoParada}-${versaoReset}`}
               retrato={retrato}
+              aoAlterarInteracao={setInicioComInteracao}
               aoSelecionarLinha={irParaDetalhe}
               aoAbrirMapa={() => irParaMapa('inicio')}
             />
@@ -161,6 +187,13 @@ function App() {
         {/* Rodapé fixo com horário e dados em tempo real SPTrans */}
         <RodapeTotem />
       </div>
+
+      {inatividade.emAviso && (
+        <AvisoInatividade
+          segundosRestantes={inatividade.segundosRestantes}
+          aoContinuar={inatividade.reiniciar}
+        />
+      )}
 
       {/* Fora de .viasp-app: o Leaflet erra a posição dos cliques sob CSS zoom */}
       {seletorAberto && (
