@@ -1,7 +1,12 @@
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { TelaInicio } from '../src/telas/TelaInicio'
 import { listarLinhas, obterTotem, obterPrevisoes } from '../src/servicos/api'
+import {
+  CATALOGO_ERROS,
+  CODIGOS_ERRO,
+  criarErroCatalogo,
+} from '../src/servicos/erro'
 
 vi.mock('../src/servicos/api', () => ({
   obterTotem: vi.fn(),
@@ -359,5 +364,88 @@ describe('TelaInicial alinhada ao protótipo Figma', () => {
     expect(
       screen.queryByRole('region', { name: /teclado virtual do totem/i })
     ).not.toBeInTheDocument()
+  })
+
+  it.each([
+    CODIGOS_ERRO.BACKEND_INDISPONIVEL,
+    CODIGOS_ERRO.SPTRANS_INDISPONIVEL,
+    CODIGOS_ERRO.ERRO_AUTENTICACAO,
+    CODIGOS_ERRO.TEMPO_ESGOTADO,
+  ])(
+    'exibe AvisoErro para %s e some ao tentar novamente com sucesso (ISS-20.3)',
+    async (codigo) => {
+      vi.mocked(listarLinhas)
+        .mockRejectedValueOnce(criarErroCatalogo(codigo))
+        .mockResolvedValueOnce(linhasExemplo)
+
+      render(<TelaInicio aoSelecionarLinha={() => {}} />)
+
+      const { titulo, mensagem } = CATALOGO_ERROS[codigo]
+      expect(await screen.findByText(titulo)).toBeInTheDocument()
+      expect(screen.getByText(mensagem)).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: /tentar novamente/i }))
+
+      expect(await screen.findByText('8012-10')).toBeInTheDocument()
+      expect(screen.queryByText(titulo)).not.toBeInTheDocument()
+    }
+  )
+
+  it('mantém as linhas anteriores marcadas como desatualizadas se o polling falhar (ISS-20.3)', async () => {
+    vi.useFakeTimers()
+    try {
+      vi.mocked(listarLinhas)
+        .mockResolvedValueOnce(linhasExemplo)
+        .mockRejectedValueOnce(
+          criarErroCatalogo(CODIGOS_ERRO.SPTRANS_INDISPONIVEL)
+        )
+        .mockResolvedValueOnce(linhasExemplo)
+
+      render(
+        <TelaInicio aoSelecionarLinha={() => {}} intervaloPollingMs={30000} />
+      )
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(50)
+        await vi.advanceTimersByTimeAsync(50)
+      })
+      expect(screen.getByText('8012-10')).toBeInTheDocument()
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(30000)
+      })
+
+      const { titulo } = CATALOGO_ERROS[CODIGOS_ERRO.SPTRANS_INDISPONIVEL]
+      expect(screen.getByText('8012-10')).toBeInTheDocument()
+      expect(screen.getByText(/Desatualizado/i)).toBeInTheDocument()
+      expect(screen.getByText(titulo)).toBeInTheDocument()
+
+      await act(async () => {
+        fireEvent.click(
+          screen.getByRole('button', { name: /tentar novamente/i })
+        )
+        await vi.advanceTimersByTimeAsync(50)
+      })
+
+      expect(screen.queryByText(titulo)).not.toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('exibe "Sem previsão" sem alerta de erro quando não há previsão (ISS-20.3)', async () => {
+    vi.mocked(obterPrevisoes).mockResolvedValue({
+      horario_referencia: '19:45',
+      estado: 'sem_previsao',
+      previsoes: [],
+    })
+
+    render(<TelaInicio aoSelecionarLinha={() => {}} />)
+
+    expect(await screen.findByText('8012-10')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.getAllByText('Sem previsão').length).toBeGreaterThan(0)
+    })
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
