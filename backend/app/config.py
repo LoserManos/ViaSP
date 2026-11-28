@@ -33,6 +33,8 @@ class Settings(BaseSettings):
 
     # Frontend
     cors_origens: list[str] = ["http://localhost:5173"]
+    # Build de produção do frontend (npm run build), servido na mesma origem da API (ISS-22.1)
+    frontend_dist_caminho: str = "../frontend/dist"
 
 
 @lru_cache

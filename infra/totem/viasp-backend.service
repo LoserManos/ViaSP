@@ -1,0 +1,17 @@
+# Serviço systemd de usuário do backend do totem ViaSP (ISS-22.2).
+# Instalado por infra/totem/instalar.sh em ~/.config/systemd/user/, com
+# @RAIZ@ trocado pelo caminho do repositório.
+[Unit]
+Description=ViaSP - backend do totem (API + frontend)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=@RAIZ@/backend
+ExecStart=@RAIZ@/backend/.venv/bin/python -m app --host 127.0.0.1 --porta 8000
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target
