@@ -4,10 +4,19 @@ import {
   mockParadasPorLinha,
   mockPrevisoes,
 } from '../mocks/dadosMock'
-import { ErroViaSP, normalizarErro } from './erro'
+import {
+  CODIGOS_ERRO,
+  ErroViaSP,
+  criarErroCatalogo,
+  normalizarErro,
+} from './erro'
 
 const BASE_URL = import.meta.env?.VITE_API_URL || '/api'
+const TIMEOUT_PADRAO_MS = Number(import.meta.env?.VITE_API_TIMEOUT_MS) || 10000
+const CABECALHO_DESATUALIZADO = 'X-Dados-Desatualizados'
+
 let usarMocksForcado = import.meta.env?.VITE_USAR_MOCKS === 'true'
+let timeoutRequisicaoMs = TIMEOUT_PADRAO_MS
 
 /**
  * Define explicitamente se o cliente deve utilizar mocks ou o backend real.
@@ -26,11 +35,77 @@ export function estaUsandoMocks() {
 }
 
 /**
- * Helper interno para executar requisições HTTP com fallback para mock quando offline.
+ * Configura o tempo máximo de espera (em ms) antes de abortar uma requisição HTTP.
+ * @param {number} ms
+ */
+export function definirTimeoutRequisicao(ms) {
+  timeoutRequisicaoMs = Number(ms) > 0 ? Number(ms) : TIMEOUT_PADRAO_MS
+}
+
+/**
+ * Informa se uma resposta retornada pelo cliente veio marcada como desatualizada
+ * (via cabeçalho X-Dados-Desatualizados ou campo `desatualizado` do corpo JSON).
+ *
+ * @param {unknown} dados
+ * @returns {boolean}
+ */
+export function dadosEstaoDesatualizados(dados) {
+  return Boolean(dados && typeof dados === 'object' && dados.desatualizado)
+}
+
+function anexarFlagDesatualizado(dados, desatualizado) {
+  if (!desatualizado || !dados || typeof dados !== 'object') {
+    return dados
+  }
+
+  if (Array.isArray(dados)) {
+    Object.defineProperty(dados, 'desatualizado', {
+      value: true,
+      enumerable: false,
+      configurable: true,
+    })
+    return dados
+  }
+
+  return { ...dados, desatualizado: true }
+}
+
+/**
+ * Executa fetch com controle de tempo limite via AbortController (ISS-20.1).
+ *
+ * @param {string} url
+ * @param {RequestInit} [opcoes]
+ * @returns {Promise<Response>}
+ */
+async function fetchComTimeout(url, opcoes = {}) {
+  const controller = new AbortController()
+  let expirou = false
+  const timerId = setTimeout(() => {
+    expirou = true
+    controller.abort()
+  }, timeoutRequisicaoMs)
+
+  try {
+    return await fetch(url, {
+      ...opcoes,
+      signal: controller.signal,
+    })
+  } catch (erro) {
+    if (expirou) {
+      throw criarErroCatalogo(CODIGOS_ERRO.TEMPO_ESGOTADO, { statusHttp: 408 })
+    }
+    throw erro
+  } finally {
+    clearTimeout(timerId)
+  }
+}
+
+/**
+ * Helper interno para executar requisições HTTP (ou mocks quando o modo mock está ativo).
  *
  * @template T
  * @param {string} endpoint - Caminho relativo sob /api
- * @param {() => T} obterMock - Função que devolve os dados mockados em caso de falha de conexão ou modo mock
+ * @param {() => T} obterMock - Função que devolve os dados mockados quando o modo mock está habilitado
  * @returns {Promise<T>}
  */
 async function requisitar(endpoint, obterMock) {
@@ -41,7 +116,7 @@ async function requisitar(endpoint, obterMock) {
   }
 
   try {
-    const resposta = await fetch(`${BASE_URL}${endpoint}`, {
+    const resposta = await fetchComTimeout(`${BASE_URL}${endpoint}`, {
       headers: { Accept: 'application/json' },
     })
 
@@ -50,7 +125,7 @@ async function requisitar(endpoint, obterMock) {
       try {
         payloadErro = await resposta.json()
       } catch {
-        // Corpo não é JSON
+        // Corpo não é JSON (ex.: proxy sem backend disponível)
       }
 
       throw normalizarErro({
@@ -59,17 +134,12 @@ async function requisitar(endpoint, obterMock) {
       })
     }
 
-    return await resposta.json()
+    const dados = await resposta.json()
+    const cabecalhoDesatualizado =
+      resposta.headers?.get?.(CABECALHO_DESATUALIZADO) === 'true'
+    return anexarFlagDesatualizado(dados, cabecalhoDesatualizado)
   } catch (erro) {
-    const erroNormalizado = normalizarErro(erro)
-
-    // Se o backend não estiver em execução (FALHA_CONEXAO), ativa fallback para mock
-    // garantindo o critério de aceite: "telas conseguem trabalhar sem o backend"
-    if (erroNormalizado.codigo === 'FALHA_CONEXAO') {
-      return obterMock()
-    }
-
-    throw erroNormalizado
+    throw normalizarErro(erro)
   }
 }
 
@@ -234,7 +304,7 @@ export function formatarPrevisao(horarioPrevisto, horarioReferencia) {
 async function requisitarDev(endpoint, opcoes = {}) {
   let resposta
   try {
-    resposta = await fetch(`${BASE_URL}/dev${endpoint}`, {
+    resposta = await fetchComTimeout(`${BASE_URL}/dev${endpoint}`, {
       ...opcoes,
       headers: {
         Accept: 'application/json',
