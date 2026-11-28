@@ -126,9 +126,9 @@ const REGRAS_CLASSIFICACAO = [
   // 3. Código estruturado enviado pelo backend (ou alias legado)
   (erro) => resolverCodigoCatalogo(erro?.codigo),
 
-  // 4. Status HTTP de erro sem código conhecido
-  (_erro, statusHttp) =>
-    statusHttp >= 400
+  // 4. Status HTTP de erro sem payload estruturado próprio
+  (erro, statusHttp) =>
+    statusHttp >= 400 && !(erro?.codigo && erro?.mensagem)
       ? STATUS_HTTP_PARA_CODIGO[statusHttp] || CODIGOS_ERRO.ERRO_DESCONHECIDO
       : null,
 ]
@@ -225,10 +225,7 @@ export function extrairErroDePrevisao(consulta) {
 
   const texto = String(consulta.mensagem_erro || '')
   const match = PADROES_ERRO_PREVISAO.find(([regex]) => regex.test(texto))
-  const codigo =
-    resolverCodigoCatalogo(consulta.codigo_erro) ||
-    match?.[1] ||
-    CODIGOS_ERRO.SPTRANS_INDISPONIVEL
+  const codigo = match?.[1] || CODIGOS_ERRO.SPTRANS_INDISPONIVEL
 
   return criarErroCatalogo(codigo, { statusHttp: 200 })
 }

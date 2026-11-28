@@ -245,6 +245,18 @@ describe('Catálogo e Tratamento de Erros (US08 / ISS-13.2 / ISS-20.1)', () => {
     expect(dadosEstaoDesatualizados(linhas)).toBe(true)
   })
 
+  it('preserva código e mensagem específicos fora do catálogo (ex.: rotas de dev)', () => {
+    const erro = normalizarErro({
+      status: 404,
+      codigo: 'parada_nao_encontrada',
+      mensagem: 'Parada não encontrada no GTFS.',
+      tentar_novamente: false,
+    })
+    expect(erro.codigo).toBe('parada_nao_encontrada')
+    expect(erro.mensagem).toBe('Parada não encontrada no GTFS.')
+    expect(erro.tentar_novamente).toBe(false)
+  })
+
   it('extrai erro amigável de respostas HTTP 200 de /api/previsoes com estado "falha"', () => {
     const erroFalha = extrairErroDePrevisao({
       estado: 'falha',

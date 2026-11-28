@@ -77,11 +77,13 @@ export function TelaDetalheLinha({
   const [paradas, setParadas] = useState([])
   const [carregandoParadas, setCarregandoParadas] = useState(true)
   const [erroParadas, setErroParadas] = useState(null)
+  const [tentandoParadas, setTentandoParadas] = useState(false)
   const [totemParada, setTotemParada] = useState(null)
 
   const [consultaPrevisao, setConsultaPrevisao] = useState(null)
   const [carregandoPrevisao, setCarregandoPrevisao] = useState(true)
   const [erroPrevisao, setErroPrevisao] = useState(null)
+  const [tentandoPrevisao, setTentandoPrevisao] = useState(false)
   const [agora, setAgora] = useState(() => Date.now())
   const [timestampPrevisao, setTimestampPrevisao] = useState(() => Date.now())
   const ultimaPrevisaoRef = useRef(null)
@@ -100,7 +102,7 @@ export function TelaDetalheLinha({
   const carregarPrevisoes = async () => {
     if (!linhaAtiva?.codigo) return
     if (!ultimaPrevisaoRef.current) setCarregandoPrevisao(true)
-    setErroPrevisao(null)
+    setTentandoPrevisao(true)
     try {
       const dados = await obterPrevisoes(linhaAtiva.codigo)
       const falhaPayload = extrairErroDePrevisao(dados)
@@ -116,13 +118,14 @@ export function TelaDetalheLinha({
       setErroPrevisao(normalizarErro(err))
     } finally {
       setCarregandoPrevisao(false)
+      setTentandoPrevisao(false)
     }
   }
 
   const carregarParadas = async () => {
     if (!linhaAtiva?.codigo) return
     if (paradas.length === 0) setCarregandoParadas(true)
-    setErroParadas(null)
+    setTentandoParadas(true)
     try {
       const dados = await listarParadasDaLinha(linhaAtiva.codigo, {
         numero: linhaAtiva.numero,
@@ -130,10 +133,12 @@ export function TelaDetalheLinha({
         destino: linhaAtiva.destino,
       })
       setParadas(Array.isArray(dados) ? dados : [])
+      setErroParadas(null)
     } catch (err) {
       setErroParadas(normalizarErro(err))
     } finally {
       setCarregandoParadas(false)
+      setTentandoParadas(false)
     }
   }
 
@@ -459,7 +464,11 @@ export function TelaDetalheLinha({
               <span>Carregando itinerário da linha...</span>
             </div>
           ) : erroParadas && paradas.length === 0 ? (
-            <AvisoErro erro={erroParadas} aoTentarNovamente={carregarParadas} />
+            <AvisoErro
+              erro={erroParadas}
+              tentando={tentandoParadas}
+              aoTentarNovamente={carregarParadas}
+            />
           ) : (
             <div className="line-diagram" style={{ '--row': `${ROW}px` }}>
               <span className="line-track" aria-hidden="true">
@@ -589,6 +598,7 @@ export function TelaDetalheLinha({
             ) : (
               <AvisoErro
                 codigo={CODIGOS_ERRO.SEM_PREVISAO}
+                tentando={tentandoPrevisao}
                 aoTentarNovamente={carregarPrevisoes}
               />
             )}
@@ -611,6 +621,7 @@ export function TelaDetalheLinha({
             <AvisoErro
               erro={erroPrevisao}
               dadosDesatualizados={firstEta !== null}
+              tentando={tentandoPrevisao}
               aoTentarNovamente={carregarPrevisoes}
             />
           )}

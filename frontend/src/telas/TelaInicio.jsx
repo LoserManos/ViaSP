@@ -37,6 +37,7 @@ export function TelaInicio({
   const termoDebounced = useDebounce(termoBusca, 300)
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState(null)
+  const [tentando, setTentando] = useState(false)
   const [dadosDesatualizados, setDadosDesatualizados] = useState(false)
   const [ouvindoVoz, setOuvindoVoz] = useState(false)
   const [mensagemVoz, setMensagemVoz] = useState('')
@@ -100,7 +101,7 @@ export function TelaInicio({
 
   const carregarDados = async (termo = '') => {
     if (linhas.length === 0) setCarregando(true)
-    setErro(null)
+    setTentando(true)
     try {
       const [dadosTotem, dadosLinhas] = await Promise.all([
         obterTotem(),
@@ -130,12 +131,14 @@ export function TelaInicio({
         return (a.numero || '').localeCompare(b.numero || '')
       })
       setLinhas(linhasOrdenadas)
+      setErro(null)
       setDadosDesatualizados(Boolean(dadosLinhas?.desatualizado))
     } catch (err) {
       setErro(normalizarErro(err))
       if (linhas.length > 0) setDadosDesatualizados(true)
     } finally {
       setCarregando(false)
+      setTentando(false)
     }
   }
 
@@ -363,6 +366,7 @@ export function TelaInicio({
         <AvisoErro
           erro={erro}
           dadosDesatualizados={dadosDesatualizados && linhas.length > 0}
+          tentando={tentando}
           aoTentarNovamente={() => carregarDados(termoBusca)}
         />
       )}

@@ -12,7 +12,7 @@ import {
 } from './erro'
 
 const BASE_URL = import.meta.env?.VITE_API_URL || '/api'
-const TIMEOUT_PADRAO_MS = Number(import.meta.env?.VITE_API_TIMEOUT_MS) || 10000
+const TIMEOUT_PADRAO_MS = Number(import.meta.env?.VITE_API_TIMEOUT_MS) || 30000
 const CABECALHO_DESATUALIZADO = 'X-Dados-Desatualizados'
 
 let usarMocksForcado = import.meta.env?.VITE_USAR_MOCKS === 'true'
