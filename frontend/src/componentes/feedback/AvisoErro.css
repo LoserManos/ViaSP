@@ -1,0 +1,47 @@
+.viasp-aviso-erro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacamento-sm);
+  padding: var(--espacamento-md);
+  border-width: 2px;
+  border-left-width: 6px;
+}
+
+.viasp-aviso-erro--erro {
+  border-color: var(--cor-erro);
+  background-color: var(--cor-erro-fundo);
+}
+
+.viasp-aviso-erro--erro .viasp-aviso-erro__icone {
+  color: var(--cor-erro-texto);
+}
+
+.viasp-aviso-erro--aviso {
+  border-color: var(--cor-alerta);
+  background-color: var(--cor-alerta-fundo);
+}
+
+.viasp-aviso-erro--aviso .viasp-aviso-erro__icone {
+  color: var(--cor-alerta-texto);
+}
+
+.viasp-aviso-erro__icone {
+  flex-shrink: 0;
+}
+
+.viasp-aviso-erro__conteudo {
+  flex: 1 1 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.viasp-aviso-erro__desatualizado {
+  margin-top: 4px;
+  font-weight: var(--peso-semibold);
+}
+
+.viasp-aviso-erro__botao {
+  flex-shrink: 0;
+}
