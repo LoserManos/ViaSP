@@ -1,11 +1,17 @@
 import { useState, useEffect, useRef } from 'react'
 import { Icon } from '../componentes/comuns/Icone'
+import { AvisoErro } from '../componentes/feedback/AvisoErro'
 import {
   obterPrevisoes,
   listarParadasDaLinha,
   obterTotem,
   calcularTempoEsperaMinutos,
 } from '../servicos/api'
+import {
+  CODIGOS_ERRO,
+  extrairErroDePrevisao,
+  normalizarErro,
+} from '../servicos/erro'
 import { mockLinhas } from '../mocks/dadosMock'
 import './TelaDetalheLinha.css'
 
@@ -71,11 +77,13 @@ export function TelaDetalheLinha({
   const [paradas, setParadas] = useState([])
   const [carregandoParadas, setCarregandoParadas] = useState(true)
   const [erroParadas, setErroParadas] = useState(null)
+  const [tentandoParadas, setTentandoParadas] = useState(false)
   const [totemParada, setTotemParada] = useState(null)
 
   const [consultaPrevisao, setConsultaPrevisao] = useState(null)
   const [carregandoPrevisao, setCarregandoPrevisao] = useState(true)
   const [erroPrevisao, setErroPrevisao] = useState(null)
+  const [tentandoPrevisao, setTentandoPrevisao] = useState(false)
   const [agora, setAgora] = useState(() => Date.now())
   const [timestampPrevisao, setTimestampPrevisao] = useState(() => Date.now())
   const ultimaPrevisaoRef = useRef(null)
@@ -93,24 +101,31 @@ export function TelaDetalheLinha({
 
   const carregarPrevisoes = async () => {
     if (!linhaAtiva?.codigo) return
-    setCarregandoPrevisao(true)
-    setErroPrevisao(null)
+    if (!ultimaPrevisaoRef.current) setCarregandoPrevisao(true)
+    setTentandoPrevisao(true)
     try {
       const dados = await obterPrevisoes(linhaAtiva.codigo)
+      const falhaPayload = extrairErroDePrevisao(dados)
+      if (dados?.estado === 'falha') {
+        setErroPrevisao(falhaPayload)
+        return
+      }
       ultimaPrevisaoRef.current = dados
       setConsultaPrevisao(dados)
       setTimestampPrevisao(Date.now())
+      setErroPrevisao(falhaPayload)
     } catch (err) {
-      setErroPrevisao(err.mensagem || 'Falha ao conectar com o servidor.')
+      setErroPrevisao(normalizarErro(err))
     } finally {
       setCarregandoPrevisao(false)
+      setTentandoPrevisao(false)
     }
   }
 
   const carregarParadas = async () => {
     if (!linhaAtiva?.codigo) return
-    setCarregandoParadas(true)
-    setErroParadas(null)
+    if (paradas.length === 0) setCarregandoParadas(true)
+    setTentandoParadas(true)
     try {
       const dados = await listarParadasDaLinha(linhaAtiva.codigo, {
         numero: linhaAtiva.numero,
@@ -118,12 +133,12 @@ export function TelaDetalheLinha({
         destino: linhaAtiva.destino,
       })
       setParadas(Array.isArray(dados) ? dados : [])
+      setErroParadas(null)
     } catch (err) {
-      setErroParadas(
-        err?.mensagem || 'Falha ao carregar o itinerário da linha.'
-      )
+      setErroParadas(normalizarErro(err))
     } finally {
       setCarregandoParadas(false)
+      setTentandoParadas(false)
     }
   }
 
@@ -169,7 +184,7 @@ export function TelaDetalheLinha({
       })
       .catch((err) => {
         if (ativo) {
-          setErroParadas(err?.mensagem || 'Falha ao carregar o itinerário.')
+          setErroParadas(normalizarErro(err))
           setCarregandoParadas(false)
         }
       })
@@ -177,15 +192,21 @@ export function TelaDetalheLinha({
     obterPrevisoes(linhaAtiva.codigo)
       .then((dados) => {
         if (ativo) {
-          ultimaPrevisaoRef.current = dados
-          setConsultaPrevisao(dados)
-          setTimestampPrevisao(Date.now())
+          const falhaPayload = extrairErroDePrevisao(dados)
+          if (dados?.estado === 'falha') {
+            setErroPrevisao(falhaPayload)
+          } else {
+            ultimaPrevisaoRef.current = dados
+            setConsultaPrevisao(dados)
+            setTimestampPrevisao(Date.now())
+            setErroPrevisao(falhaPayload)
+          }
           setCarregandoPrevisao(false)
         }
       })
       .catch((err) => {
         if (ativo) {
-          setErroPrevisao(err.mensagem || 'Falha ao conectar com o servidor.')
+          setErroPrevisao(normalizarErro(err))
           setCarregandoPrevisao(false)
         }
       })
@@ -211,6 +232,11 @@ export function TelaDetalheLinha({
       try {
         const dados = await obterPrevisoes(linhaAtiva.codigo)
         if (ativo) {
+          const falhaPayload = extrairErroDePrevisao(dados)
+          if (dados?.estado === 'falha') {
+            setErroPrevisao(falhaPayload)
+            return
+          }
           const anterior = ultimaPrevisaoRef.current
           const refAntiga = anterior?.horario_referencia
           const refNova = dados?.horario_referencia
@@ -231,9 +257,10 @@ export function TelaDetalheLinha({
           }
           ultimaPrevisaoRef.current = dados
           setConsultaPrevisao(dados)
+          setErroPrevisao(falhaPayload)
         }
-      } catch {
-        // Falha transitória em segundo plano: mantém a previsão anterior na tela
+      } catch (err) {
+        if (ativo) setErroPrevisao(normalizarErro(err))
       }
     }, intervaloPollingMs)
 
@@ -313,8 +340,9 @@ export function TelaDetalheLinha({
     Math.floor((agora - timestampPrevisao) / 60000)
   )
 
-  // Verificação de dado desatualizado (ISS-18.4)
+  // Verificação de dado desatualizado (ISS-18.4 / ISS-20.3)
   const dadoDesatualizado = Boolean(
+    (erroPrevisao && consultaPrevisao) ||
     consultaPrevisao?.desatualizado ||
     (timestampPrevisao && agora - timestampPrevisao > limiteDesatualizadoMs)
   )
@@ -436,16 +464,11 @@ export function TelaDetalheLinha({
               <span>Carregando itinerário da linha...</span>
             </div>
           ) : erroParadas && paradas.length === 0 ? (
-            <div className="line-error-box">
-              <span>{erroParadas}</span>
-              <button
-                type="button"
-                className="line-retry-btn"
-                onClick={carregarParadas}
-              >
-                Tentar carregar itinerário novamente
-              </button>
-            </div>
+            <AvisoErro
+              erro={erroParadas}
+              tentando={tentandoParadas}
+              aoTentarNovamente={carregarParadas}
+            />
           ) : (
             <div className="line-diagram" style={{ '--row': `${ROW}px` }}>
               <span className="line-track" aria-hidden="true">
@@ -535,7 +558,7 @@ export function TelaDetalheLinha({
 
         {/* Painel Lateral com Próximas Chegadas */}
         <aside className="map-detail line-panel" aria-live="polite">
-          {dadoDesatualizado && (
+          {dadoDesatualizado && !erroPrevisao && (
             <div className="line-stale-alert" role="alert">
               <Icon name="alerta" size={20} />
               <div className="line-stale-alert-text">
@@ -570,8 +593,14 @@ export function TelaDetalheLinha({
               </>
             ) : carregandoPrevisao ? (
               <span>Carregando previsão...</span>
+            ) : erroPrevisao ? (
+              <span>Previsão indisponível no momento</span>
             ) : (
-              <span>Sem previsão no momento</span>
+              <AvisoErro
+                codigo={CODIGOS_ERRO.SEM_PREVISAO}
+                tentando={tentandoPrevisao}
+                aoTentarNovamente={carregarPrevisoes}
+              />
             )}
           </div>
 
@@ -587,19 +616,14 @@ export function TelaDetalheLinha({
             </ul>
           ) : null}
 
-          {/* Previsões em Tempo Real da SPTrans (quando disponíveis) */}
+          {/* Aviso de erro das previsões com botão Tentar novamente (US08 / ISS-20.3) */}
           {erroPrevisao && (
-            <div className="line-error-box">
-              <span>{erroPrevisao}</span>
-              <button
-                type="button"
-                className="line-retry-btn"
-                onClick={carregarPrevisoes}
-                aria-label="Tentar novamente"
-              >
-                Tentar carregar as informações novamente
-              </button>
-            </div>
+            <AvisoErro
+              erro={erroPrevisao}
+              dadosDesatualizados={firstEta !== null}
+              tentando={tentandoPrevisao}
+              aoTentarNovamente={carregarPrevisoes}
+            />
           )}
 
           <dl className="line-facts">

@@ -1,7 +1,12 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { TelaDetalheLinha, LineScreen } from '../src/telas/TelaDetalheLinha'
 import * as api from '../src/servicos/api'
+import {
+  CATALOGO_ERROS,
+  CODIGOS_ERRO,
+  criarErroCatalogo,
+} from '../src/servicos/erro'
 
 describe('TelaDetalheLinha (ISS-17 / US06 / US07)', () => {
   const linhaExemplo = {
@@ -444,5 +449,100 @@ describe('TelaDetalheLinha (ISS-17 / US06 / US07)', () => {
     })
     fireEvent.click(btnVoltar)
     expect(mockVoltar).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    CODIGOS_ERRO.BACKEND_INDISPONIVEL,
+    CODIGOS_ERRO.SPTRANS_INDISPONIVEL,
+    CODIGOS_ERRO.ERRO_AUTENTICACAO,
+    CODIGOS_ERRO.TEMPO_ESGOTADO,
+  ])(
+    'exibe AvisoErro para %s e some ao tentar novamente com sucesso (ISS-20.3)',
+    async (codigo) => {
+      vi.spyOn(api, 'obterPrevisoes')
+        .mockRejectedValueOnce(criarErroCatalogo(codigo))
+        .mockResolvedValueOnce(previsoesExemplo)
+
+      render(<TelaDetalheLinha linha={linhaExemplo} aoVoltar={vi.fn()} />)
+
+      const { titulo, mensagem } = CATALOGO_ERROS[codigo]
+      expect(await screen.findByText(titulo)).toBeInTheDocument()
+      expect(screen.getByText(mensagem)).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: /tentar novamente/i }))
+
+      await waitFor(() => {
+        expect(screen.getByText(/14:35/i)).toBeInTheDocument()
+        expect(screen.queryByText(titulo)).not.toBeInTheDocument()
+      })
+    }
+  )
+
+  it('trata resposta HTTP 200 com estado "falha" exibindo AvisoErro e retry (ISS-20.3)', async () => {
+    vi.spyOn(api, 'obterPrevisoes')
+      .mockResolvedValueOnce({
+        estado: 'falha',
+        mensagem_erro: 'O sistema de previsão está indisponível no momento.',
+        desatualizado: false,
+        previsoes: [],
+      })
+      .mockResolvedValueOnce(previsoesExemplo)
+
+    render(<TelaDetalheLinha linha={linhaExemplo} aoVoltar={vi.fn()} />)
+
+    const { titulo } = CATALOGO_ERROS[CODIGOS_ERRO.SPTRANS_INDISPONIVEL]
+    expect(await screen.findByText(titulo)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /tentar novamente/i }))
+
+    await waitFor(() => {
+      expect(screen.getByText(/14:35/i)).toBeInTheDocument()
+      expect(screen.queryByText(titulo)).not.toBeInTheDocument()
+    })
+  })
+
+  it('mantém a última previsão visível marcada como desatualizada se o polling falhar (ISS-20.3)', async () => {
+    vi.useFakeTimers()
+    try {
+      vi.spyOn(api, 'obterPrevisoes')
+        .mockResolvedValueOnce(previsoesExemplo)
+        .mockRejectedValueOnce(criarErroCatalogo(CODIGOS_ERRO.TEMPO_ESGOTADO))
+        .mockResolvedValueOnce(previsoesExemplo)
+
+      render(
+        <TelaDetalheLinha
+          linha={linhaExemplo}
+          aoVoltar={vi.fn()}
+          intervaloPollingMs={10000}
+        />
+      )
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(100)
+      })
+      expect(screen.getByText('5')).toBeInTheDocument()
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(10000)
+      })
+
+      const { titulo } = CATALOGO_ERROS[CODIGOS_ERRO.TEMPO_ESGOTADO]
+      expect(screen.getByText('5')).toBeInTheDocument()
+      expect(screen.getByText(titulo)).toBeInTheDocument()
+      expect(
+        screen.getByText(/últimas informações válidas \(desatualizadas\)/i)
+      ).toBeInTheDocument()
+
+      await act(async () => {
+        fireEvent.click(
+          screen.getByRole('button', { name: /tentar novamente/i })
+        )
+        await Promise.resolve()
+      })
+
+      expect(screen.queryByText(titulo)).not.toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

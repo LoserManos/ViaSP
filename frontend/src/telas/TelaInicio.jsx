@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Botao, Cartao, TextoGrande } from '../componentes/base'
 import { Icone } from '../componentes/comuns/Icone'
-import { MensagemErro } from '../componentes/feedback/MensagemErro'
+import { AvisoErro } from '../componentes/feedback/AvisoErro'
 import { ItemLinha } from '../componentes/totem/ItemLinha'
 import { TecladoVirtual } from '../componentes/totem/TecladoVirtual'
 import { useDebounce } from '../hooks/useDebounce'
@@ -11,6 +11,7 @@ import {
   obterPrevisoes,
   formatarPrevisao,
 } from '../servicos/api'
+import { normalizarErro } from '../servicos/erro'
 import './TelaInicio.css'
 
 /**
@@ -36,6 +37,8 @@ export function TelaInicio({
   const termoDebounced = useDebounce(termoBusca, 300)
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState(null)
+  const [tentando, setTentando] = useState(false)
+  const [dadosDesatualizados, setDadosDesatualizados] = useState(false)
   const [ouvindoVoz, setOuvindoVoz] = useState(false)
   const [mensagemVoz, setMensagemVoz] = useState('')
   const [mostrarTodas, setMostrarTodas] = useState(false)
@@ -97,8 +100,8 @@ export function TelaInicio({
   }
 
   const carregarDados = async (termo = '') => {
-    setCarregando(true)
-    setErro(null)
+    if (linhas.length === 0) setCarregando(true)
+    setTentando(true)
     try {
       const [dadosTotem, dadosLinhas] = await Promise.all([
         obterTotem(),
@@ -128,10 +131,14 @@ export function TelaInicio({
         return (a.numero || '').localeCompare(b.numero || '')
       })
       setLinhas(linhasOrdenadas)
+      setErro(null)
+      setDadosDesatualizados(Boolean(dadosLinhas?.desatualizado))
     } catch (err) {
-      setErro(err.mensagem || 'Falha ao carregar as linhas da parada.')
+      setErro(normalizarErro(err))
+      if (linhas.length > 0) setDadosDesatualizados(true)
     } finally {
       setCarregando(false)
+      setTentando(false)
     }
   }
 
@@ -173,10 +180,13 @@ export function TelaInicio({
             return (a.numero || '').localeCompare(b.numero || '')
           })
           setLinhas(linhasOrdenadas)
+          setErro(null)
+          setDadosDesatualizados(Boolean(dadosLinhas?.desatualizado))
         }
       } catch (err) {
-        if (ativo && mostrarLoading) {
-          setErro(err.mensagem || 'Falha ao carregar as linhas da parada.')
+        if (ativo) {
+          setErro(normalizarErro(err))
+          if (!mostrarLoading) setDadosDesatualizados(true)
         }
       } finally {
         if (ativo && mostrarLoading) {
@@ -351,10 +361,12 @@ export function TelaInicio({
         <Icone nome="avancar" className="viasp-tela-inicio__mapa-banner-seta" />
       </div>
 
-      {/* Estado de Erro da API */}
+      {/* Estado de Erro da API (US08 / ISS-20.3) */}
       {erro && (
-        <MensagemErro
-          mensagem={erro}
+        <AvisoErro
+          erro={erro}
+          dadosDesatualizados={dadosDesatualizados && linhas.length > 0}
+          tentando={tentando}
           aoTentarNovamente={() => carregarDados(termoBusca)}
         />
       )}
@@ -377,7 +389,11 @@ export function TelaInicio({
 
           <div className="viasp-tela-inicio__ponto-status">
             <span className="viasp-tela-inicio__ponto-status-dot" />
-            <span>Atualizado em : {horarioAtualizacao || '--:--'}</span>
+            <span>
+              {dadosDesatualizados
+                ? `Desatualizado · ${horarioAtualizacao || '--:--'}`
+                : `Atualizado em : ${horarioAtualizacao || '--:--'}`}
+            </span>
           </div>
         </div>
 
