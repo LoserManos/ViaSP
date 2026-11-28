@@ -163,6 +163,18 @@ describe('Componente: ItemLinha (ISS-15.1)', () => {
     // Garante que o número 2 do sentido não é exibido isolado
     expect(screen.queryByText(/^2$/)).not.toBeInTheDocument()
   })
+
+  it.each(['Enter', ' '])(
+    'também seleciona a linha pelo teclado (tecla "%s")',
+    (tecla) => {
+      const aoSelecionar = vi.fn()
+      render(<ItemLinha linha={linha} aoSelecionar={aoSelecionar} />)
+
+      fireEvent.keyDown(screen.getByRole('button'), { key: tecla })
+
+      expect(aoSelecionar).toHaveBeenCalledWith(linha)
+    }
+  )
 })
 
 describe('Componente: CabecalhoTotem', () => {

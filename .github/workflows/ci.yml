@@ -41,6 +41,9 @@ jobs:
   frontend-lint-and-test:
     name: Frontend (ESLint, Prettier & Vitest)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     defaults:
       run:
         working-directory: frontend
@@ -65,8 +68,22 @@ jobs:
       - name: Verificar formatação com Prettier
         run: npm run format:check
 
-      - name: Executar testes com Vitest
-        run: npm test
+      - name: Executar testes com Vitest (com cobertura)
+        run: npm run test:cobertura
+
+      - name: Publicar resumo da cobertura
+        if: always()
+        run: |
+          if [ -f coverage/coverage-summary.json ]; then
+            node scripts/resumo-cobertura.mjs | tee coverage-frontend.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Comentar a cobertura no PR
+        if: always() && github.event_name == 'pull_request' && hashFiles('frontend/coverage-frontend.md') != ''
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: cobertura-frontend
+          path: frontend/coverage-frontend.md
 
       - name: Build de produção
         run: npm run build

@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { TelaInicio } from '../src/telas/TelaInicio'
 import { listarLinhas, obterTotem, obterPrevisoes } from '../src/servicos/api'
 import {
@@ -447,5 +447,140 @@ describe('TelaInicial alinhada ao protótipo Figma', () => {
       expect(screen.getAllByText('Sem previsão').length).toBeGreaterThan(0)
     })
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+})
+
+describe('TelaInicio: lista completa, busca por voz e limpeza (ISS-30.2)', () => {
+  const muitasLinhas = Array.from({ length: 7 }, (_, i) => ({
+    codigo: 2000 + i,
+    numero: `70${i}0-10`,
+    sentido: 1,
+    origem: 'Origem',
+    destino: `Destino ${i}`,
+  }))
+
+  class ReconhecimentoFalso {
+    static ultima = null
+    constructor() {
+      ReconhecimentoFalso.ultima = this
+    }
+    start() {
+      this.onstart?.()
+    }
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(obterTotem).mockResolvedValue({
+      identificador: 'totem-teste',
+      parada: { codigo: 1, nome: 'Av. Paulista, 1578', endereco: '' },
+    })
+    vi.mocked(listarLinhas).mockResolvedValue(muitasLinhas)
+    vi.mocked(obterPrevisoes).mockResolvedValue({
+      horario_referencia: '19:45',
+      estado: 'sem_previsao',
+      previsoes: [],
+    })
+  })
+
+  afterEach(() => {
+    delete window.SpeechRecognition
+    ReconhecimentoFalso.ultima = null
+  })
+
+  it('US01: mostra as primeiras linhas e expande para todas as linhas do ponto', async () => {
+    render(<TelaInicio aoSelecionarLinha={() => {}} />)
+
+    expect(await screen.findByText('7000-10')).toBeInTheDocument()
+    expect(screen.queryByText('7060-10')).not.toBeInTheDocument()
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /ver todas as 7 linhas/i })
+    )
+
+    expect(screen.getByText('7060-10')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /ver todas as/i })
+    ).not.toBeInTheDocument()
+  })
+
+  it('US02: "Limpar busca" apaga o termo quando nenhuma linha é encontrada', async () => {
+    vi.mocked(listarLinhas).mockResolvedValue([])
+    render(<TelaInicio aoSelecionarLinha={() => {}} />)
+
+    const campo = screen.getByLabelText(/buscar linha/i)
+    fireEvent.change(campo, { target: { value: '9999' } })
+    fireEvent.click(
+      await screen.findByRole('button', { name: /limpar busca/i })
+    )
+
+    expect(campo).toHaveValue('')
+  })
+
+  it('US02: a busca por voz preenche o campo com o que foi falado', async () => {
+    window.SpeechRecognition = ReconhecimentoFalso
+    render(<TelaInicio aoSelecionarLinha={() => {}} />)
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /falar destino para busca por voz/i })
+    )
+    expect(screen.getByText(/ouvindo\.\.\. fale/i)).toBeInTheDocument()
+
+    act(() => {
+      ReconhecimentoFalso.ultima.onresult({
+        results: [[{ transcript: '7020' }]],
+      })
+      ReconhecimentoFalso.ultima.onend()
+    })
+
+    expect(screen.getByLabelText(/buscar linha/i)).toHaveValue('7020')
+    expect(screen.getByText('Buscando por: "7020"')).toBeInTheDocument()
+  })
+
+  it('US08: avisa com calma quando a voz não é reconhecida', () => {
+    window.SpeechRecognition = ReconhecimentoFalso
+    render(<TelaInicio aoSelecionarLinha={() => {}} />)
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /falar destino para busca por voz/i })
+    )
+    act(() => {
+      ReconhecimentoFalso.ultima.onerror()
+    })
+
+    expect(
+      screen.getByText(/não foi possível identificar a voz/i)
+    ).toBeInTheDocument()
+  })
+
+  it('US08: avisa quando o microfone não pode ser acessado', () => {
+    window.SpeechRecognition = class {
+      start() {
+        throw new Error('NotAllowedError')
+      }
+    }
+    render(<TelaInicio aoSelecionarLinha={() => {}} />)
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /falar destino para busca por voz/i })
+    )
+
+    expect(
+      screen.getByText(/não foi possível acessar o microfone/i)
+    ).toBeInTheDocument()
+  })
+
+  it('o banner do mapa também abre pelo teclado', () => {
+    const aoAbrirMapa = vi.fn()
+    render(
+      <TelaInicio aoSelecionarLinha={() => {}} aoAbrirMapa={aoAbrirMapa} />
+    )
+
+    fireEvent.keyDown(
+      screen.getByRole('button', { name: /ver mapa dos arredores/i }),
+      { key: 'Enter' }
+    )
+
+    expect(aoAbrirMapa).toHaveBeenCalledTimes(1)
   })
 })

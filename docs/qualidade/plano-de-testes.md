@@ -96,8 +96,8 @@ Nenhum dado de teste contém o token da SPTrans. Há um teste dedicado (`test_re
 | Backend — `app/servicos` | ≥ 80% | 93% (`cliente_sptrans` 96%, `servico_consulta` 89%) |
 | Backend — total (`app`) | ≥ 80% | 90% |
 | Backend — `app/persistencia/repositorio_paradas.py` | ≥ 80% | **56%** (lacuna a fechar na ISS-29.2) |
-| Frontend — `src/servicos` e `src/hooks` | ≥ 80% | a medir (ISS-30) |
-| Frontend — telas e componentes | ≥ 70% | a medir (ISS-30) |
+| Frontend — `src/servicos` e `src/hooks` | ≥ 80% (bloqueia o CI via `thresholds`) | 90% (`servicos`) · 100% (`hooks`) |
+| Frontend — telas e componentes | ≥ 70% (bloqueia o CI via `thresholds`) | 94% (`telas`) · 99% (`componentes`) · total 93% |
 
 A meta é um piso, não um alvo. Cobertura sem asserções relevantes não conta. Na revisão do PR, o mais importante é que cada critério de aceitação tenha um teste (seção 8).
 
@@ -145,7 +145,7 @@ Legenda: ✅ teste existente na `main` · 🔲 planejado (issue indicada) · **M
 | 03.1 | O detalhe mostra o número da linha, o destino final e o sentido | ✅ `TelaDetalheLinha.test.jsx` › "renderiza o cabeçalho com número, destino final e sentido da linha" · 🔲 E2E `US03` · **M** |
 | 03.2 | O detalhe mostra as paradas da rota, com a parada atual destacada | ✅ `TelaDetalheLinha.test.jsx` › "carrega dinamicamente as paradas da linha…", "exibe o diagrama interativo do itinerário com indicação da parada atual", "exibe todas as paradas da linha no diagrama e localiza o totem por código" · ✅ `test_api.py::test_listar_paradas_da_linha_retorna_todas_e_enriquece_gtfs` · ✅ `test_servico_consulta.py::test_consultar_paradas_*` (amostragem, limites e fixture real) · 🔲 E2E `US03` · **M** |
 | 03.3 | Há um botão de voltar sempre acessível | ✅ `TelaDetalheLinha.test.jsx` › "exibe o botão grande de voltar e dispara aoVoltar quando clicado" · ✅ `App.test.jsx` (navegação) |
-| 03.4 | Falha ao carregar o itinerário oferece nova tentativa | ✅ coberto pela ISS-20 (`AvisoErro` em `TelaDetalheLinha`) · 🔲 teste de tela específico para o itinerário (ISS-30.2) |
+| 03.4 | Falha ao carregar o itinerário oferece nova tentativa | ✅ `TelaDetalheLinha.test.jsx` › "US03/US08: falha ao carregar o itinerário mostra aviso e \"Tentar novamente\" recarrega as paradas", "US03: falha que não permite nova tentativa no itinerário não oferece o botão" |
 
 ### US04 — Retorno automático à tela inicial por inatividade
 
