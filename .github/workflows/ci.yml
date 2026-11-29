@@ -112,6 +112,7 @@ jobs:
   aceitacao-e2e:
     name: Aceitação E2E (Playwright)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: [backend-lint-and-test, frontend-lint-and-test]
 
     steps:
@@ -144,10 +145,25 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
 
+      - name: Conferir os servidores de teste (SPTrans simulada e backend)
+        working-directory: backend
+        timeout-minutes: 3
+        run: |
+          python -m tests.sptrans_simulada --porta 9199 > /tmp/simulada.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS --max-time 2 127.0.0.1:9199/controle/modo && break; sleep 1; done || true
+          echo; echo "--- log da SPTrans simulada"; cat /tmp/simulada.log
+          SPTRANS_BASE_URL=http://127.0.0.1:9199/v2.1 SPTRANS_TOKEN=t GTFS_CAMINHO=tests/fixtures/gtfs_itinerario \
+            BANCO_CAMINHO=/tmp/conferir.db python -m app --porta 8099 > /tmp/backend.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS --max-time 2 127.0.0.1:8099/api/saude && break; sleep 1; done || true
+          echo; echo "--- log do backend"; cat /tmp/backend.log
+          kill %1 %2 || true
+
       - name: Executar testes de aceitação (US01 a US08)
         working-directory: frontend
+        timeout-minutes: 8
         env:
           PYTHON: python
+          DEBUG: pw:webserver
         run: npm run test:e2e
 
       - name: Publicar relatório do Playwright
