@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 
@@ -100,3 +100,35 @@ def test_totem_guarda_configuracao_da_parada():
 
     assert totem.identificador == "totem-001"
     assert totem.parada == parada
+
+
+@pytest.mark.parametrize("referencia", ["10", "10:00:00", "24:00", "10:60", "-1:30"])
+def test_calcular_tempo_de_espera_rejeita_horario_invalido(referencia):
+    previsao = PrevisaoChegada(horario_previsto="10:05", veiculo=Veiculo(prefixo="81506"))
+    with pytest.raises(ValueError):
+        previsao.calcular_tempo_de_espera(referencia)
+
+
+def test_calcular_tempo_de_espera_rejeita_tipo_nao_suportado():
+    previsao = PrevisaoChegada(horario_previsto="10:05", veiculo=Veiculo(prefixo="81506"))
+    with pytest.raises(TypeError):
+        previsao.calcular_tempo_de_espera(600)
+
+
+def test_agora_sao_paulo_usa_fuso_de_sao_paulo():
+    from app.servicos.fuso_horario import agora_sao_paulo
+
+    assert agora_sao_paulo().utcoffset() == timedelta(hours=-3)
+
+
+def test_agora_sao_paulo_cai_para_utc_menos_3_sem_base_de_fusos(monkeypatch):
+    import zoneinfo
+
+    from app.servicos.fuso_horario import FUSO_SP_FALLBACK, agora_sao_paulo
+
+    def _sem_tzdata(_nome):
+        raise zoneinfo.ZoneInfoNotFoundError("America/Sao_Paulo")
+
+    monkeypatch.setattr(zoneinfo, "ZoneInfo", _sem_tzdata)
+
+    assert agora_sao_paulo().tzinfo is FUSO_SP_FALLBACK

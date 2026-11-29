@@ -1,0 +1,4 @@
+route_id,service_id,trip_id,trip_headsign,direction_id
+8000-10,USD,8000-10-0,Term. Lapa,0
+8000-10,USD,8000-10-1,Pça. Ramos de Azevedo,1
+702C-10,USD,702C-10-0,Metrô Belém,
