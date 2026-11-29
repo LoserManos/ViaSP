@@ -393,13 +393,13 @@ export function TelaDetalheLinha({
     }
   }
 
-  if (hereIdx === -1) {
-    hereIdx = 0
-  }
+  const totemNoItinerario = hereIdx !== -1
 
-  const buses = departures
-    .map((eta) => ({ eta, pos: hereIdx - eta / MIN_PER_STOP }))
-    .filter((b) => b.pos >= 0)
+  const buses = totemNoItinerario
+    ? departures
+        .map((eta) => ({ eta, pos: hereIdx - eta / MIN_PER_STOP }))
+        .filter((b) => b.pos >= 0)
+    : []
   const ROW = 64
 
   return (
@@ -469,7 +469,7 @@ export function TelaDetalheLinha({
               <span className="line-track" aria-hidden="true">
                 <span
                   className="line-track-done"
-                  style={{ height: `${hereIdx * ROW}px` }}
+                  style={{ height: `${Math.max(hereIdx, 0) * ROW}px` }}
                 />
               </span>
 
@@ -484,6 +484,13 @@ export function TelaDetalheLinha({
                   <b>{b.eta} min</b>
                 </span>
               ))}
+
+              {!totemNoItinerario && stops.length > 0 && (
+                <p className="line-aviso-posicao" role="note">
+                  Este ponto não aparece no itinerário desta linha. Os horários
+                  ao lado valem para a parada do totem.
+                </p>
+              )}
 
               <ol className="line-stops">
                 {stops.map((s, i) => {
@@ -520,7 +527,7 @@ export function TelaDetalheLinha({
 
                       <span className="line-stop-time">
                         {state === 'next' ? (
-                          firstEta !== null ? (
+                          firstEta !== null && totemNoItinerario ? (
                             <>
                               {clockIn(
                                 Math.round(
@@ -637,7 +644,9 @@ export function TelaDetalheLinha({
             <div>
               <dt>Até o fim</dt>
               <dd>
-                {Math.round((stops.length - 1 - hereIdx) * MIN_PER_STOP)} min
+                {totemNoItinerario
+                  ? `${Math.round((stops.length - 1 - hereIdx) * MIN_PER_STOP)} min`
+                  : '—'}
               </dd>
             </div>
           </dl>
