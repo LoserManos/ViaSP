@@ -17,28 +17,22 @@ import './TelaMapa.css'
  * @param {object} props
  * @param {object} [props.parada] - Dados da parada configurada no totem.
  * @param {object} [props.linha] - Linha opcional caso venha da tela de detalhes.
- * @param {string} [props.initialLine] - Número da linha inicial para foco.
  * @param {() => void} [props.aoVoltar] - Callback para retornar à tela anterior.
- * @param {() => void} [props.onBack] - Alias para aoVoltar.
- * @param {(linha: object | string) => void} [props.aoSelecionarLinha] - Navega para detalhes da linha.
- * @param {(linha: object | string) => void} [props.onOpenLine] - Alias para aoSelecionarLinha.
+ * @param {(linha: object) => void} [props.aoSelecionarLinha] - Navega para detalhes da linha.
  * @param {() => void} [props.aoAbrirSeletorDev] - Abre o seletor de parada em modo de desenvolvimento.
  * @param {boolean} [props.forcarFalhaMapa=false] - Força fallback para testes.
  */
 export function TelaMapa({
   parada: paradaProp,
   linha: linhaProp,
-  initialLine = null,
   aoVoltar,
-  onBack,
   aoSelecionarLinha,
-  onOpenLine,
   aoAbrirSeletorDev,
   forcarFalhaMapa = false,
 }) {
-  const handlerBack = onBack || aoVoltar || (() => {})
-  const handlerOpenLine = onOpenLine || aoSelecionarLinha || (() => {})
-  const initialFocus = initialLine || linhaProp?.numero || null
+  const handlerBack = aoVoltar || (() => {})
+  const handlerOpenLine = aoSelecionarLinha || (() => {})
+  const initialFocus = linhaProp?.numero || null
 
   const [paradaInterna, setParadaInterna] = useState(null)
   const [linhas, setLinhas] = useState([])
@@ -316,6 +310,3 @@ export function TelaMapa({
     </section>
   )
 }
-
-export const MapSection = TelaMapa
-export const MapaScreen = TelaMapa

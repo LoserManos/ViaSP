@@ -33,43 +33,21 @@ const clockIn = (min) => {
   })
 }
 
-const linhasConhecidas = {
-  '106A-10': {
-    codigo: 1006,
-    numero: '106A-10',
-    origem: 'Itaim Bibi',
-    destino: 'Metrô Santana',
-    corBadge: 'vermelha',
-  },
-}
-
 /**
- * Tela de Detalhes da Linha (LineScreen).
+ * Tela de Detalhes da Linha (US03 / US06 / US07).
  * Carrega dinamicamente as paradas (itinerário) e previsões de chegada via API.
  */
 export function TelaDetalheLinha({
   linha,
-  code: propCode,
   aoVoltar,
-  onBack,
   aoAbrirMapa,
-  onMap,
   intervaloPollingMs = 30000,
   limiteDesatualizadoMs = 300000,
 }) {
-  const handlerBack = aoVoltar || onBack || (() => {})
-  const handlerMap = aoAbrirMapa || onMap || (() => {})
-  const code = linha?.numero || propCode || ''
-
-  // Localiza dados complementares da linha caso receba apenas o código string
-  const linhaAtiva = linha ||
-    linhasConhecidas[code] || {
-      codigo: 1001,
-      numero: code,
-      origem: 'Terminal A',
-      destino: 'Terminal B',
-      corBadge: 'vermelha',
-    }
+  const handlerBack = aoVoltar || (() => {})
+  const handlerMap = aoAbrirMapa || (() => {})
+  const code = linha?.numero || ''
+  const linhaAtiva = linha || null
 
   const [paradas, setParadas] = useState([])
   const [carregandoParadas, setCarregandoParadas] = useState(true)
@@ -267,7 +245,7 @@ export function TelaDetalheLinha({
     }
   }, [linhaAtiva?.codigo, intervaloPollingMs])
 
-  if (!linha && !propCode) {
+  if (!linha) {
     return (
       <section className="map-section line-screen">
         <div className="section-header line-header">
@@ -664,5 +642,3 @@ export function TelaDetalheLinha({
     </section>
   )
 }
-
-export const LineScreen = TelaDetalheLinha

@@ -164,19 +164,8 @@ function App({
             <TelaMapa
               parada={parada}
               linha={navegacao.params?.linha}
-              initialLine={
-                navegacao.params?.linha?.numero || navegacao.params?.initialLine
-              }
               aoVoltar={voltarDoMapa}
-              onBack={voltarDoMapa}
-              onOpenLine={(code) =>
-                irParaDetalhe(
-                  typeof code === 'string'
-                    ? { numero: code, codigo: code }
-                    : code
-                )
-              }
-              aoSelecionarLinha={(linha) => irParaDetalhe(linha)}
+              aoSelecionarLinha={irParaDetalhe}
               aoAbrirSeletorDev={
                 modoDev ? () => setSeletorAberto(true) : undefined
               }
