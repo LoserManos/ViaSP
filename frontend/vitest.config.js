@@ -10,13 +10,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{js,jsx}'],
-      exclude: [
-        'src/main.jsx',
-        'src/mocks/**',
-        'src/componentes/dev/**',
-        'src/componentes/totem/VisualizacaoFigma.jsx',
-        'src/telas/TelaDemonstracao.jsx',
-      ],
+      exclude: ['src/main.jsx', 'src/mocks/**', 'src/componentes/dev/**'],
       reporter: ['text', 'json-summary', 'json'],
       thresholds: {
         'src/servicos/**': { lines: 80, statements: 80, functions: 80 },
