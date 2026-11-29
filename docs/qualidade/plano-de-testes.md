@@ -125,9 +125,9 @@ Legenda: ✅ teste existente na `main` · 🔲 planejado (issue indicada) · **M
 
 | # | Critério | Testes |
 | :--- | :--- | :--- |
-| 01.1 | Na tela inicial, o sistema exibe a lista das linhas do ponto | ✅ `TelaInicio.test.jsx` › "exibe as linhas com tempo estimado e navega ao selecionar" · ✅ `App.test.jsx` › "inicia na Tela Inicial exibindo a saudação e a lista de linhas" · ✅ `test_servico_consulta.py::test_buscar_linhas_sem_termo_retorna_todas`, `test_buscar_linhas_hibrido_gtfs_com_previsao_e_sem_previsao` · ✅ `test_cliente_sptrans.py::test_buscar_linhas_da_parada_conforme_adr_001_com_fixtures_reais` · 🔲 E2E `US01` · **M** |
+| 01.1 | Na tela inicial, o sistema exibe a lista das linhas do ponto | ✅ `TelaInicio.test.jsx` › "exibe as linhas com tempo estimado e navega ao selecionar" · ✅ `App.test.jsx` › "inicia na Tela Inicial exibindo a saudação e a lista de linhas" · ✅ `test_servico_consulta.py::test_buscar_linhas_sem_termo_retorna_todas`, `test_buscar_linhas_hibrido_gtfs_com_previsao_e_sem_previsao` · ✅ `test_cliente_sptrans.py::test_buscar_linhas_com_previsao_usa_previsao_parada` · 🔲 E2E `US01` · **M** |
 | 01.2 | Cada linha mostra o seu sentido (origem → destino) | ✅ `componentes.test.jsx` › "mostra número, destino e sentido da linha", "exibe origem → destino mesmo quando linha.sentido for um número" · 🔲 E2E `US01` · **M** |
-| 01.3 | Ponto sem linhas ou sem ônibus a caminho tem mensagem clara | ✅ `TelaInicio.test.jsx` › "sem busca, avisa que não há ônibus a caminho do ponto agora quando lista for vazia" · ✅ `test_cliente_sptrans.py::test_buscar_linhas_da_parada_sem_resultado_ou_termos_vazios` |
+| 01.3 | Ponto sem linhas ou sem ônibus a caminho tem mensagem clara | ✅ `TelaInicio.test.jsx` › "sem busca, avisa que não há ônibus a caminho do ponto agora quando lista for vazia" · ✅ `test_cliente_sptrans.py::test_buscar_linhas_com_previsao_sem_dados_retorna_vazio` |
 
 ### US02 — Busca rápida e seleção por toque ou teclado virtual
 
@@ -167,7 +167,7 @@ Legenda: ✅ teste existente na `main` · 🔲 planejado (issue indicada) · **M
 
 | # | Critério | Testes |
 | :--- | :--- | :--- |
-| 06.1 | As previsões dos próximos ônibus aparecem de forma clara | ✅ `TelaDetalheLinha.test.jsx` › "carrega e exibe as previsões de chegada dos próximos veículos" · ✅ `TelaInicio.test.jsx` › "calcula e exibe previsões dinâmicas em vez de valores fixos" · ✅ `teste_servico_consulta.py::test_consultar_previsoes_sucesso_e_ordenacao` · ✅ `test_cliente_sptrans.py::test_obter_previsoes_com_fixture_real` · ✅ `test_dominio.py::test_calcular_tempo_de_espera_*` · 🔲 E2E `US06` · **M** |
+| 06.1 | As previsões dos próximos ônibus aparecem de forma clara | ✅ `TelaDetalheLinha.test.jsx` › "carrega e exibe as previsões de chegada dos próximos veículos" · ✅ `TelaInicio.test.jsx` › "calcula e exibe previsões dinâmicas em vez de valores fixos" · ✅ `test_servico_consulta.py::test_consultar_previsoes_sucesso_e_ordenacao` · ✅ `test_cliente_sptrans.py::test_obter_previsoes_com_fixture_real` · ✅ `test_dominio.py::test_calcular_tempo_de_espera_*` · 🔲 E2E `US06` · **M** |
 | 06.2 | A informação é atualizada continuamente (polling e contagem regressiva) | ✅ `TelaDetalheLinha.test.jsx` › "atualiza as previsões automaticamente via polling periódico", "executa contagem regressiva local…", "mantém contagem regressiva ativa…" · ✅ `TelaInicio.test.jsx` › "atualiza periodicamente as previsões…" · ✅ `test_servico_consulta.py::test_consultar_previsoes_usa_cache_com_ttl_curto_e_relogio_simulado` · **M** |
 | 06.3 | Sem ônibus a caminho, o sistema informa "sem previsão" sem tratar como erro | ✅ `TelaDetalheLinha.test.jsx` › "exibe Sem previsão no momento quando a consulta de previsões vier vazia" · ✅ `TelaInicio.test.jsx` › "exibe \"Sem previsão\" sem alerta de erro…" · ✅ `test_cliente_sptrans.py::test_obter_previsoes_sem_veiculos_retorna_estado_sem_previsao` · 🔲 E2E `US06` |
 
@@ -207,7 +207,6 @@ Legenda: ✅ teste existente na `main` · 🔲 planejado (issue indicada) · **M
 | Teste de contrato com a API real (`tests/test_contrato_sptrans.py`) ainda sem execução bem-sucedida registrada: em 28/11/2026 a API respondeu 403 da Cloudflare a partir da máquina de desenvolvimento, mesmo sem token | Rodar `pytest -m integration -v` de outra rede, em horário de operação, e registrar o resultado | ISS-29.4 (#76) |
 | Testes de inatividade ainda não estão na `main` | Mergear o PR #107 | ISS-21 (#72) |
 | Não há testes no navegador | Configurar o Playwright com backend de teste e escrever um cenário por critério, com o ID da US no nome | ISS-31 (#78) |
-| `backend/tests/teste_servico_consulta.py` duplica o prefixo de `test_servico_consulta.py` | Unificar os arquivos na varredura de refatoração | ISS-33 (#80) |
 | Roteiro manual: o ambiente completo com a SPTrans simulada foi validado em 29/11/2026; falta a coluna com a API real | Executar a coluna B de [`roteiro-validacao-mvp.md`](roteiro-validacao-mvp.md) | ISS-23.2 (#74) |
 
 ---

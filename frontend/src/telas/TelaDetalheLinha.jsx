@@ -33,43 +33,21 @@ const clockIn = (min) => {
   })
 }
 
-const linhasConhecidas = {
-  '106A-10': {
-    codigo: 1006,
-    numero: '106A-10',
-    origem: 'Itaim Bibi',
-    destino: 'Metrô Santana',
-    corBadge: 'vermelha',
-  },
-}
-
 /**
- * Tela de Detalhes da Linha (LineScreen).
+ * Tela de Detalhes da Linha (US03 / US06 / US07).
  * Carrega dinamicamente as paradas (itinerário) e previsões de chegada via API.
  */
 export function TelaDetalheLinha({
   linha,
-  code: propCode,
   aoVoltar,
-  onBack,
   aoAbrirMapa,
-  onMap,
   intervaloPollingMs = 30000,
   limiteDesatualizadoMs = 300000,
 }) {
-  const handlerBack = aoVoltar || onBack || (() => {})
-  const handlerMap = aoAbrirMapa || onMap || (() => {})
-  const code = linha?.numero || propCode || ''
-
-  // Localiza dados complementares da linha caso receba apenas o código string
-  const linhaAtiva = linha ||
-    linhasConhecidas[code] || {
-      codigo: 1001,
-      numero: code,
-      origem: 'Terminal A',
-      destino: 'Terminal B',
-      corBadge: 'vermelha',
-    }
+  const handlerBack = aoVoltar || (() => {})
+  const handlerMap = aoAbrirMapa || (() => {})
+  const code = linha?.numero || ''
+  const linhaAtiva = linha || null
 
   const [paradas, setParadas] = useState([])
   const [carregandoParadas, setCarregandoParadas] = useState(true)
@@ -267,7 +245,7 @@ export function TelaDetalheLinha({
     }
   }, [linhaAtiva?.codigo, intervaloPollingMs])
 
-  if (!linha && !propCode) {
+  if (!linha) {
     return (
       <section className="map-section line-screen">
         <div className="section-header line-header">
@@ -290,10 +268,10 @@ export function TelaDetalheLinha({
     )
   }
 
-  const from = linhaAtiva.origem || 'Terminal Origem'
-  const to = linhaAtiva.destino || 'Terminal Destino'
-  const hours = linhaAtiva.horario_funcionamento || '4h40 – 0h30'
-  const headway = linhaAtiva.intervalo_medio || 12
+  const from = linhaAtiva.origem || ''
+  const to = linhaAtiva.destino || ''
+  const hours = linhaAtiva.horario_funcionamento
+  const headway = linhaAtiva.intervalo_medio
 
   const totemParadaNome = totemParada?.nome || ''
   const totemCodigo = totemParada?.codigo
@@ -311,15 +289,15 @@ export function TelaDetalheLinha({
           return {
             name,
             transfer,
-            access: p.access !== undefined ? p.access : true,
+            access: p.access === true,
             codigo: p.codigo,
           }
         })
       : [
-          { name: from, access: true },
-          { name: totemParadaNome, access: true, codigo: totemCodigo },
-          { name: to, access: true },
-        ]
+          { name: from },
+          { name: totemParadaNome, codigo: totemCodigo },
+          { name: to },
+        ].filter((s) => s.name)
 
   const stops = stopsBase
   const towards = to
@@ -431,9 +409,11 @@ export function TelaDetalheLinha({
               <Icon name="route" size={19} /> Linha de ônibus
             </div>
             <h2 id="line-title">Destino: {towards}</h2>
-            <div className="sr-only">
-              Sentido: {from} → {to}
-            </div>
+            {from && to && (
+              <div className="sr-only">
+                Sentido: {from} → {to}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -629,20 +609,20 @@ export function TelaDetalheLinha({
           )}
 
           <dl className="line-facts">
+            {hours && (
+              <div>
+                <dt>Funcionamento</dt>
+                <dd>{hours}</dd>
+              </div>
+            )}
+            {headway && (
+              <div>
+                <dt>Intervalo médio</dt>
+                <dd>{headway} min</dd>
+              </div>
+            )}
             <div>
-              <dt>Funcionamento</dt>
-              <dd>{hours}</dd>
-            </div>
-            <div>
-              <dt>Intervalo médio</dt>
-              <dd>{headway} min</dd>
-            </div>
-            <div>
-              <dt>Tarifa</dt>
-              <dd>R$ 5,00</dd>
-            </div>
-            <div>
-              <dt>Até o fim</dt>
+              <dt>Até o fim (estimativa)</dt>
               <dd>
                 {totemNoItinerario
                   ? `${Math.round((stops.length - 1 - hereIdx) * MIN_PER_STOP)} min`
@@ -650,11 +630,6 @@ export function TelaDetalheLinha({
               </dd>
             </div>
           </dl>
-
-          <p className="detail-note">
-            <Icon name="accessibility" size={18} /> Frota com elevador e espaço
-            para cadeira de rodas.
-          </p>
 
           <button type="button" className="detail-cta" onClick={handlerMap}>
             Ver linha no mapa <Icon name="arrow" size={18} />
@@ -664,5 +639,3 @@ export function TelaDetalheLinha({
     </section>
   )
 }
-
-export const LineScreen = TelaDetalheLinha

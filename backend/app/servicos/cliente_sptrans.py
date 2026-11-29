@@ -3,18 +3,17 @@
 Responsável por autenticação e comunicação com a API externa. O token vem
 de variável de ambiente e nunca deve ser exposto ao frontend nem vazado em logs.
 
-Endpoints previstos (ver docs/entregas/entrega-1.md e ADR-001):
+Endpoints usados (ver docs/produto/arquitetura.md e ADR-001):
   POST /Login/Autenticar?token=...
   GET  /Linha/Buscar?termosBusca=...
   GET  /Parada/Buscar?termosBusca=...
-  GET  /Parada/BuscarParadasPorLinha?codigoLinha=...
+  GET  /Parada/BuscarParadasPorLinha?codigoLinha=...   (fallback: /Previsao/Linha)
+  GET  /Previsao/Parada?codigoParada=...                (linhas com ônibus a caminho)
   GET  /Previsao?codigoParada=...&codigoLinha=...
 """
 
-import asyncio
 import logging
 import re
-from collections.abc import Sequence
 from typing import Any
 
 import httpx
@@ -32,10 +31,6 @@ from app.excecoes import ErroAutenticacaoSPTrans, ErroSPTrans, SPTransIndisponiv
 from .fuso_horario import agora_sao_paulo
 
 logger = logging.getLogger(__name__)
-
-# Limite validado empiricamente no ADR-001 (§5.3: 20 requisições simultâneas sem HTTP 429)
-_CONCORRENCIA_MAXIMA_SPTRANS = 20
-_TERMOS_VARREDURA_PADRAO: tuple[str, ...] = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9")
 
 
 class MascararTokenLogFilter(logging.Filter):
@@ -380,53 +375,6 @@ class ClienteSPTrans:
             if linha is not None:
                 linhas_por_codigo.setdefault(linha.codigo, linha)
         return sorted(linhas_por_codigo.values(), key=lambda linha: (linha.numero, linha.sentido))
-
-    async def buscar_linhas_da_parada(
-        self,
-        codigo_parada: int,
-        termos_busca: Sequence[str] | None = None,
-        concorrencia_maxima: int = _CONCORRENCIA_MAXIMA_SPTRANS,
-    ) -> list[Linha]:
-        """Obtém todas as linhas que atendem `codigo_parada` conforme o ADR-001.
-
-        Executa o cruzamento entre `/Linha/Buscar` e `/Parada/BuscarParadasPorLinha`
-        com concorrência controlada (destinado à sincronização periódica em background
-        definida na Opção C do ADR-001).
-        """
-        termos = list(termos_busca) if termos_busca is not None else list(_TERMOS_VARREDURA_PADRAO)
-        if not termos:
-            return []
-
-        if not self._autenticado:
-            await self.autenticar()
-
-        limite = max(1, concorrencia_maxima)
-        semaforo = asyncio.Semaphore(limite)
-
-        async def _buscar_por_termo(termo: str) -> list[Linha]:
-            async with semaforo:
-                return await self.buscar_linhas(termo)
-
-        listas_por_termo = await asyncio.gather(*(_buscar_por_termo(t) for t in termos))
-
-        candidatas_por_codigo: dict[int, Linha] = {}
-        for lista in listas_por_termo:
-            for linha in lista:
-                if linha.codigo not in candidatas_por_codigo:
-                    candidatas_por_codigo[linha.codigo] = linha
-
-        if not candidatas_por_codigo:
-            return []
-
-        candidatas = list(candidatas_por_codigo.values())
-
-        async def _linha_atende_parada(linha: Linha) -> bool:
-            async with semaforo:
-                paradas = await self.buscar_paradas(linha.codigo)
-            return any(parada.codigo == codigo_parada for parada in paradas)
-
-        resultados = await asyncio.gather(*(_linha_atende_parada(linha) for linha in candidatas))
-        return [linha for linha, atende in zip(candidatas, resultados, strict=True) if atende]
 
     async def buscar_parada(self, codigo: int, termo: str | None = None) -> Parada | None:
         """Busca os metadados cadastrais de uma parada (`GET /Parada/Buscar`).

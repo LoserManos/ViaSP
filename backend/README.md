@@ -70,8 +70,8 @@ tests/
 
 ## Status
 
-Métodos de negócio levantam `NotImplementedError` (a API responde **501**) até serem implementados.
-Funcionando: `/api/saude`, `/api/totem`, criação do banco SQLite.
+Todas as rotas do [contrato](../docs/produto/api.md) estão implementadas e cobertas por testes (cobertura ≥ 80% exigida no CI).
+Arquitetura e decisões: [arquitetura](../docs/produto/arquitetura.md) · [plano de testes](../docs/qualidade/plano-de-testes.md).
 
 ## Regra de Paradas Principais (Itinerário Simplificado)
 

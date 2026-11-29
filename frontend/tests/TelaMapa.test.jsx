@@ -24,7 +24,7 @@ describe('TelaMapa — Mapa Real e Linhas Dinâmicas do Backend (ISS-19 / US05 /
 
   it('renderiza o cabeçalho no padrão do Figma com botão Voltar e nome da parada', () => {
     const mockBack = vi.fn()
-    render(<TelaMapa parada={paradaExemplo} onBack={mockBack} />)
+    render(<TelaMapa parada={paradaExemplo} aoVoltar={mockBack} />)
 
     // Cabeçalho
     expect(screen.getByText('Mapa da região')).toBeInTheDocument()
@@ -47,7 +47,7 @@ describe('TelaMapa — Mapa Real e Linhas Dinâmicas do Backend (ISS-19 / US05 /
   })
 
   it('renderiza o mapa Leaflet real com marcador do totem e botão de recentralização', async () => {
-    render(<TelaMapa parada={paradaExemplo} onBack={vi.fn()} />)
+    render(<TelaMapa parada={paradaExemplo} aoVoltar={vi.fn()} />)
 
     // Marcador do totem no Leaflet
     const marcador = await screen.findByTestId('marcador-ponto-onibus')
@@ -64,7 +64,7 @@ describe('TelaMapa — Mapa Real e Linhas Dinâmicas do Backend (ISS-19 / US05 /
   })
 
   it('carrega as linhas reais da parada e previsões de chegada dinamicamente da API', async () => {
-    render(<TelaMapa parada={paradaExemplo} onBack={vi.fn()} />)
+    render(<TelaMapa parada={paradaExemplo} aoVoltar={vi.fn()} />)
 
     // Aguarda carregar as linhas dinâmicas vindas de listarLinhas()
     await waitFor(() => {
@@ -76,13 +76,13 @@ describe('TelaMapa — Mapa Real e Linhas Dinâmicas do Backend (ISS-19 / US05 /
     })
   })
 
-  it('permite selecionar uma linha real, exibe o botão Ver linha e dispara onOpenLine', async () => {
+  it('permite selecionar uma linha real, exibe o botão Ver linha e dispara aoSelecionarLinha', async () => {
     const mockOpenLine = vi.fn()
     render(
       <TelaMapa
         parada={paradaExemplo}
-        onBack={vi.fn()}
-        onOpenLine={mockOpenLine}
+        aoVoltar={vi.fn()}
+        aoSelecionarLinha={mockOpenLine}
       />
     )
 
@@ -108,13 +108,13 @@ describe('TelaMapa — Mapa Real e Linhas Dinâmicas do Backend (ISS-19 / US05 /
     expect(screen.queryByText('Mostrar todas')).not.toBeInTheDocument()
   })
 
-  it('inicia com a linha focada quando initialLine for fornecida', async () => {
+  it('inicia com a linha focada quando vem do detalhe de uma linha', async () => {
     render(
       <TelaMapa
         parada={paradaExemplo}
-        initialLine="8012-10"
-        onBack={vi.fn()}
-        onOpenLine={vi.fn()}
+        linha={{ numero: '8012-10' }}
+        aoVoltar={vi.fn()}
+        aoSelecionarLinha={vi.fn()}
       />
     )
 
@@ -132,7 +132,7 @@ describe('TelaMapa — Mapa Real e Linhas Dinâmicas do Backend (ISS-19 / US05 /
       return camadaTilesCriada
     })
 
-    render(<TelaMapa parada={paradaExemplo} onBack={vi.fn()} />)
+    render(<TelaMapa parada={paradaExemplo} aoVoltar={vi.fn()} />)
 
     expect(
       await screen.findByTestId('marcador-ponto-onibus')
@@ -157,7 +157,7 @@ describe('TelaMapa — Mapa Real e Linhas Dinâmicas do Backend (ISS-19 / US05 /
     render(
       <TelaMapa
         parada={paradaExemplo}
-        onBack={vi.fn()}
+        aoVoltar={vi.fn()}
         aoAbrirSeletorDev={mockDev}
       />
     )
