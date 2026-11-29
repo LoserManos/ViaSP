@@ -1,10 +1,12 @@
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api.rotas import CABECALHO_DESATUALIZADO, router
 from app.api.rotas_dev import router_dev
@@ -84,6 +86,15 @@ def _resposta_erro(status: int, codigo: str, mensagem: str, tentar_novamente: bo
     )
 
 
+def _montar_frontend(app: FastAPI, caminho: str) -> None:
+    """Serve o build do frontend em `/`, depois das rotas da API (ISS-22.1)."""
+    dist = Path(caminho)
+    if not (dist / "index.html").is_file():
+        logger.warning("Build do frontend não encontrado em %s; servindo só a API.", dist)
+        return
+    app.mount("/", StaticFiles(directory=dist, html=True), name="frontend")
+
+
 def criar_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(title="ViaSP - Backend do Totem", lifespan=lifespan)
@@ -120,6 +131,7 @@ def criar_app() -> FastAPI:
     async def _erro_sptrans(_: Request, __: ErroSPTrans):
         return _resposta_erro(502, "erro_sptrans", "Erro ao consultar a SPTrans.", True)
 
+    _montar_frontend(app, settings.frontend_dist_caminho)
     return app
 
 

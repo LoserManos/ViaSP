@@ -21,6 +21,7 @@ def criar_client(tmp_path, monkeypatch):
             "PARADA_CODIGO": "440016921",
             "GTFS_CAMINHO": str(GTFS_TESTE),
             "MODO_DEV": "false",
+            "FRONTEND_DIST_CAMINHO": str(tmp_path / "sem-frontend"),
             # Sem token, a subida não chama a SPTrans de verdade mesmo que exista um .env local
             "SPTRANS_TOKEN": "",
         }

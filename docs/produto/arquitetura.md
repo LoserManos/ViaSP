@@ -5,7 +5,7 @@ Este documento descreve a arquitetura do Totem Interativo de Transporte, detalha
 ## 1. Descrição dos Componentes e Fluxo
 
 * **1. Ação do Usuário:** O passageiro, interagindo com o hardware físico na rua, toca na tela para selecionar uma linha ou aciona o microfone.
-* **2. Frontend (Cliente):** O aplicativo em React roda em um navegador bloqueado (Modo Quiosque). Ele gerencia o estado visual e, se necessário, utiliza a Web Audio API para capturar pacotes de voz e enviá-los ao servidor.
+* **2. Frontend (Cliente):** O aplicativo em React roda em um navegador bloqueado (Modo Quiosque). Em produção, o build do frontend é servido pelo próprio FastAPI na mesma origem da API (`http://127.0.0.1:8000`), sem CORS nem proxy; ver [instalação no totem](instalacao.md). Ele gerencia o estado visual e, se necessário, utiliza a Web Audio API para capturar pacotes de voz e enviá-los ao servidor.
 * **3. Módulo de Inteligência Artificial (Opcional):** Caso a requisição chegue em áudio, o FastAPI delega a transcrição para a API do Whisper e a extração do destino para uma LLM (como OpenAI ou Gemini).
 * **4. Comunicação com a SPTrans:** O servidor em FastAPI funciona como um orquestrador. Ele mantém uma sessão ativa com a API do Olho Vivo, envia o código da parada e da linha requisitada, e recebe as coordenadas dos veículos em trânsito.
 * **5. Resposta e Exibição:** O backend consolida e simplifica o JSON da SPTrans e o envia de volta ao React imediatamente, que atualiza a tela para exibir a informação de forma clara e acessível.
