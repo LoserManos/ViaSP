@@ -35,6 +35,7 @@ def _registrar_log_consulta(
     repositorio_logs: RepositorioLogs,
     totem_id: str,
     consulta: ConsultaPrevisao,
+    codigo_parada: int | None = None,
 ) -> None:
     """Executa o registro do log em segundo plano sem propagar falhas do banco."""
     try:
@@ -43,6 +44,7 @@ def _registrar_log_consulta(
             consulta=consulta,
             latencia_ms=consulta.latencia_ms,
             erro=consulta.mensagem_erro or None,
+            codigo_parada=codigo_parada,
         )
     except Exception as exc:
         logger.warning("Falha ao registrar log de consulta em segundo plano: %s", exc)
@@ -124,5 +126,7 @@ async def consultar_previsoes(
     linha = Linha(codigo=codigo_linha, numero="", sentido=1)
     consulta = await servico.consultar_previsoes(totem.parada, linha)
     _marcar_cabecalho_desatualizado(response, consulta)
-    background_tasks.add_task(_registrar_log_consulta, repositorio_logs, totem.identificador, consulta)
+    background_tasks.add_task(
+        _registrar_log_consulta, repositorio_logs, totem.identificador, consulta, totem.parada.codigo
+    )
     return consulta
