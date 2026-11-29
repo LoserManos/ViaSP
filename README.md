@@ -20,6 +20,8 @@ Documentação principal:
 - [Ferramentas para gestão do projeto](docs/gestao/ferramentas-para-gestao.md)
 - [Documentação e instruções do Backend (`backend/README.md`)](backend/README.md)
 - [Plano de testes](docs/qualidade/plano-de-testes.md)
+- [Relatório de testes](docs/qualidade/relatorio-de-testes.md)
+- [Roteiro de validação do MVP](docs/qualidade/roteiro-validacao-mvp.md)
 - [Relatório de refatorações](docs/qualidade/relatorio-de-refatoracoes.md)
 - [Instalação e execução no totem (modo quiosque)](docs/produto/instalacao.md)
 
