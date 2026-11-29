@@ -76,6 +76,10 @@ class ServicoConsulta:
                 candidatas = []
             self._cache_codigos_linhas[numero] = candidatas
 
+        # A busca da Olho Vivo é aproximada ("8000-10" também traz a 8000-1): só vale a mesma linha (#120)
+        numero_norm = _normalizar_texto(numero.strip())
+        candidatas = [c for c in candidatas if _normalizar_texto(c.numero.strip()) == numero_norm]
+
         destino_norm = _normalizar_texto(destino)
         # 1. Tenta casar por sentido e destino
         for c in candidatas:
@@ -94,7 +98,7 @@ class ServicoConsulta:
             if destino_norm in _normalizar_texto(c.destino) or _normalizar_texto(c.destino) in destino_norm:
                 return c
 
-        # 4. Fallback se houver alguma candidata daquela linha
+        # 4. Qualquer sentido da mesma linha
         if candidatas:
             return candidatas[0]
 
