@@ -204,8 +204,6 @@ Legenda: ✅ teste existente · 🔲 planejado (issue indicada) · **M** roteiro
 
 | Lacuna | Ação | Issue |
 | :--- | :--- | :--- |
-| Teste de contrato com a API real (`tests/test_contrato_sptrans.py`) ainda sem execução bem-sucedida registrada: em 28/11/2026 a API respondeu 403 da Cloudflare a partir da máquina de desenvolvimento, mesmo sem token | Rodar `pytest -m integration -v` de outra rede, em horário de operação, e registrar o resultado | ISS-29.4 (#76) |
-| Testes de inatividade ainda não estão na `main` | Mergear o PR #107 | ISS-21 (#72) |
 | Roteiro manual: o ambiente completo com a SPTrans simulada foi validado em 29/11/2026; falta a coluna com a API real | Executar a coluna B de [`roteiro-validacao-mvp.md`](roteiro-validacao-mvp.md) | ISS-23.2 (#74) |
 
 ---

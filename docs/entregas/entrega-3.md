@@ -16,7 +16,7 @@ Esta entrega reúne a solução implementada, os testes e os documentos de quali
 | Solução implementada e testada | Código em [`backend/`](../../backend) (FastAPI) e [`frontend/`](../../frontend) (React), cobrindo as **US01 a US08** do MVP · [Instalação e execução no totem](../produto/instalacao.md) · [Roteiro de validação do MVP](../qualidade/roteiro-validacao-mvp.md) |
 | Integração efetiva com a API de dados abertos | `ClienteSPTrans` com autenticação, previsões em tempo real, linhas e paradas da **API Olho Vivo** ([arquitetura, seção 3](../produto/arquitetura.md#3-fluxo-de-dados)) e o **GTFS da SPTrans** ([ADR-001](../produto/decisoes/ADR-001-linhas-do-ponto.md), [ADR-002](../produto/decisoes/ADR-002-gtfs-local.md)). Testes com as respostas reais gravadas e teste de contrato `pytest -m integration` |
 | Plano de testes das funcionalidades desenvolvidas | [Plano de testes](../qualidade/plano-de-testes.md): níveis, ferramentas, ambientes, metas de cobertura e matriz US → critério → teste |
-| Relatório dos testes realizados (unitários, de integração e/ou de aceitação) | [Relatório de testes](../qualidade/relatorio-de-testes.md): **178** testes no backend (97% de cobertura), **159** no frontend (93,8%) e **28** cenários de aceitação no Playwright, todos aprovados |
+| Relatório dos testes realizados (unitários, de integração e/ou de aceitação) | [Relatório de testes](../qualidade/relatorio-de-testes.md): **178** testes no backend (97% de cobertura), **159** no frontend (93,8%), **28** cenários de aceitação no Playwright e **4** testes de contrato com a API real, todos aprovados |
 | Relatório das refatorações realizadas | [Relatório de refatorações](../qualidade/relatorio-de-refatoracoes.md) |
 | Código-fonte atualizado no repositório | [LoserManos/ViaSP](https://github.com/LoserManos/ViaSP), tag `v0.3.0` |
 
@@ -61,14 +61,14 @@ cd frontend && npm run test:cobertura && npm run test:e2e
 
 ## Pendências conhecidas
 
-- **Contrato com a API real e passagem manual com dados reais.** Em 29/11/2026, a API Olho Vivo respondeu 403 da Cloudflare a partir da máquina de desenvolvimento. Falta rodar `pytest -m integration` e a coluna B do roteiro a partir de outra rede ([relatório de testes, seção 5](../qualidade/relatorio-de-testes.md#5-pendências)).
+- **Passagem manual com a API real (coluna B do roteiro).** O teste de contrato (`pytest -m integration`) passou com 4/4 em 29/11/2026 a partir de rede liberada pela Cloudflare; falta concluir a coluna B de [roteiro-validacao-mvp.md](../qualidade/roteiro-validacao-mvp.md) ([relatório de testes, seção 5](../qualidade/relatorio-de-testes.md#5-pendências)).
 - A dívida técnica e os riscos estão listados no [relatório de refatorações](../qualidade/relatorio-de-refatoracoes.md#4-dívida-técnica-restante-para-as-próximas-iterações) e no [plano de manutenção](../produto/manutencao-e-evolucao.md#5-riscos-conhecidos).
 
 ## Checklist da Entrega 3
 
 - [x] Arquitetura de software completa e documentada.
 - [x] Solução implementada e testada.
-- [x] Integração efetiva com a API de dados abertos escolhida (implementada e testada com respostas reais; execução ao vivo do contrato pendente por bloqueio de rede).
+- [x] Integração efetiva com a API de dados abertos escolhida (implementada, testada com respostas reais e validada ao vivo com 4/4 testes de contrato em 29/11/2026).
 - [x] Plano de testes das funcionalidades desenvolvidas.
 - [x] Relatório dos testes realizados (unitários, de integração e de aceitação).
 - [x] Relatório das refatorações realizadas.

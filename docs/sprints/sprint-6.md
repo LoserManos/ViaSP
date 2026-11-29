@@ -21,9 +21,9 @@
 | #73 ISS-22 | Modo quiosque e execução no totem (PR #109) | Fechada em 29/11 |
 | #77 ISS-30 | Testes do frontend com cobertura no CI (PR #111) | Fechada em 29/11 |
 | #75 ISS-28 | Plano de testes (PR #108) | Plano mergeado; a issue fecha com a #74, como ela própria prevê |
-| #76 ISS-29 | Testes do backend com cobertura no CI (PR #110) | Mergeado; só falta registrar a execução do contrato com a API real (ISS-29.4) |
+| #76 ISS-29 | Testes do backend com cobertura no CI (PR #110) | Concluída (contrato real 4/4 aprovado em 29/11) |
 | #74 ISS-23 | Integração ponta a ponta do MVP (PR #114) | Mergeado; só falta a coluna B do roteiro com a API real |
-| #78 ISS-31 | Testes de aceitação com Playwright (PR #122) | Em revisão |
+| #78 ISS-31 | Testes de aceitação com Playwright (PR #122) | Fechada em 29/11 |
 
 **O que funcionou:** a validação com a pilha completa e a SPTrans simulada encontrou defeitos críticos que os testes unitários não pegavam, como o local inventado na tela inicial e o "Você está aqui" por nome fixo. Todos foram corrigidos com testes de regressão.
 

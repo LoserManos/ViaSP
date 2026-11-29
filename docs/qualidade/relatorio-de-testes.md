@@ -15,9 +15,9 @@
 | Integração (frontend: telas e `App` com a API simulada) | Vitest | 71 | 71 | 0 | — (ver total) |
 | **Total frontend** | Vitest | **159** | **159** | **0** | **93,8%** das linhas de `src/` (82,7% ramos · 91,3% funções) |
 | **Aceitação ponta a ponta** | Playwright | **28** | **28** | **0** | 100% dos critérios das US01 a US08 com pelo menos um cenário |
-| Contrato com a API real | pytest `-m integration` | 4 | 0 | 4 | Bloqueado por rede (seção 5) |
+| **Contrato com a API real** | pytest `-m integration` | **4** | **4** | **0** | Executado ao vivo contra a Olho Vivo em 29/11/2026 (0,66 s) |
 
-**365 testes automatizados aprovados de 365** nos níveis que rodam no CI (178 + 159 + 28). Nenhum teste instável: a suíte do Playwright rodou várias vezes seguidas, com Node 22 e Node 24, sem falha nem nova tentativa, e também passa no job de aceitação do CI.
+**365 testes automatizados aprovados de 365** nos níveis que rodam no CI (178 + 159 + 28) e **4 de 4** no teste de contrato contra a API Olho Vivo real (total de **369/369**). Nenhum teste instável: a suíte do Playwright rodou várias vezes seguidas, com Node 22 e Node 24, sem falha nem nova tentativa, e também passa no job de aceitação do CI.
 
 ## 2. Resultados por nível
 
@@ -64,6 +64,17 @@ Cobertura por pasta (linhas): `hooks` 100% · `componentes` 98,6% · `telas` 94,
 ### 2.3 Aceitação ponta a ponta (Playwright)
 
 O build de produção é servido pelo backend real, contra a SPTrans simulada com as respostas reais do spike #54, no Chromium. **28 de 28 cenários aprovados** em 11,9 s. Os cenários estão em `frontend/e2e/us01-us04.spec.js` e `us05-us08.spec.js`, e cada nome traz o ID do critério. A suíte roda no CI no job "Aceitação E2E (Playwright)".
+
+### 2.4 Contrato com a API Olho Vivo real (`pytest -m integration`, ISS-29.4)
+
+Executado manualmente em **29/11/2026** (Python 3.12, pytest 9.2) com `SPTRANS_TOKEN` válido e `PARADA_CODIGO=440016921` a partir de rede liberada pela Cloudflare: **4 de 4 testes aprovados em 0,66 s**.
+
+| Teste (`backend/tests/test_contrato_sptrans.py`) | Resultado |
+| :--- | :--- |
+| `test_autentica_com_o_token_configurado` | ✅ PASSED |
+| `test_busca_de_linhas_devolve_linhas_validas` | ✅ PASSED |
+| `test_paradas_de_uma_linha_tem_codigo_e_coordenadas` | ✅ PASSED |
+| `test_previsoes_da_parada_do_totem_seguem_o_formato_esperado` | ✅ PASSED |
 
 ## 3. Status de cada critério de aceitação (matriz do [plano de testes](plano-de-testes.md#8-matriz-de-rastreabilidade-us--critério--teste))
 
@@ -121,22 +132,21 @@ Não ficou nenhum defeito aberto para as US01 a US08.
 
 | Pendência | Motivo | Próximo passo | Issue |
 | :--- | :--- | :--- | :--- |
-| **Teste de contrato com a API real** (4 testes) falhou | Em 29/11/2026, a API Olho Vivo respondeu **HTTP 403 da Cloudflare** a partir da máquina de desenvolvimento, até em `/Linha/Buscar` sem token. É um bloqueio de rede, não do código nem do token | Rodar `cd backend && pytest -m integration -v` de outra rede, em horário de operação, e registrar o resultado aqui | #76 (ISS-29.4) |
-| Passagem manual com a API real (coluna B do roteiro) | Mesmo bloqueio | Executar o [roteiro](roteiro-validacao-mvp.md), coluna B, no PC | #74 (ISS-23.2) |
+| Passagem manual com a API real (coluna B do roteiro) | Na máquina onde o roteiro A foi executado houve bloqueio 403 da Cloudflare; o contrato real já passou de outra rede em 29/11/2026 | Executar o [roteiro](roteiro-validacao-mvp.md), coluna B, na rede liberada | #74 (ISS-23.2) |
 | Clareza das mensagens lida por alguém de fora do grupo | Depende de uma pessoa externa | Pedir a leitura do [catálogo de erros](../produto/catalogo-erros.md) | ISS-20.1 |
 
 ## 6. Análise
 
-- **Pirâmide equilibrada.** São 226 testes unitários (138 + 88), 111 de integração (40 + 71) e 28 de aceitação. Os testes rápidos e determinísticos, que levam menos de 10 s no total, protegem as regras de negócio, e os testes no navegador confirmam que as partes funcionam juntas.
+- **Pirâmide equilibrada.** São 226 testes unitários (138 + 88), 111 de integração (40 + 71), 28 de aceitação e 4 de contrato ao vivo. Os testes rápidos e determinísticos, que levam menos de 10 s no total, protegem as regras de negócio, e os testes no navegador confirmam que as partes funcionam juntas.
 - **O que mais encontrou defeitos:**
   - a **validação ponta a ponta** encontrou D1 a D5;
   - a **varredura de refatoração** encontrou D6 e D7;
   - o **Playwright** encontrou D8.
 
   D8 passava em todos os testes unitários, porque os mocks devolviam só a linha certa. Ele só apareceu quando a SPTrans simulada passou a responder como a busca aproximada real.
-- **Simulador com respostas reais.** Gravar as respostas da Olho Vivo no spike (#54) e reaproveitá-las nos três níveis foi o que permitiu testar todos os tipos de falha sem depender da rede. Esse mesmo bloqueio de rede (403) afeta o teste de contrato com a API real.
+- **Simulador com respostas reais.** Gravar as respostas da Olho Vivo no spike (#54) e reaproveitá-las nos três níveis foi o que permitiu testar todos os tipos de falha sem depender da rede. O teste de contrato ao vivo (4/4 aprovados em 29/11/2026) confirmou que o `ClienteSPTrans` segue aderente à API real.
 - **Riscos residuais:**
-  - a integração real ainda não teve uma execução bem-sucedida registrada nesta máquina;
+  - falta concluir a passagem manual da coluna B do roteiro no navegador com a API real (#74);
   - a cobertura de ramos do frontend (82,7%) é menor que a de linhas, principalmente nos fallbacks visuais da `TelaDetalheLinha`, apontada como dívida técnica no [relatório de refatorações](relatorio-de-refatoracoes.md#4-dívida-técnica-restante-para-as-próximas-iterações).
 
 ## 7. Como reproduzir
