@@ -584,4 +584,24 @@ describe('TelaDetalheLinha (ISS-17 / US06 / US07)', () => {
       screen.queryByRole('button', { name: /tentar novamente/i })
     ).not.toBeInTheDocument()
   })
+
+  it('marca "Você está aqui" na parada do totem, e não numa parada qualquer com "MASP" no nome (ISS-23.3)', async () => {
+    vi.spyOn(api, 'obterTotem').mockResolvedValue({
+      identificador: 'TOTEM-01',
+      parada: { codigo: 440016921, nome: 'Av. Paulista, 2027' },
+    })
+    vi.spyOn(api, 'listarParadasDaLinha').mockResolvedValue([
+      { codigo: 101, nome: 'Terminal Origem Real' },
+      { codigo: 102, nome: 'Parada MASP' },
+      { codigo: 440016921, nome: 'Av. Paulista, 2027' },
+      { codigo: 104, nome: 'Terminal Destino Real' },
+    ])
+    vi.spyOn(api, 'obterPrevisoes').mockResolvedValue(previsoesExemplo)
+
+    render(<TelaDetalheLinha linha={linhaExemplo} aoVoltar={vi.fn()} />)
+
+    const marcador = await screen.findByText('Você está aqui')
+    expect(marcador.closest('li')).toHaveTextContent('Av. Paulista, 2027')
+    expect(marcador.closest('li')).not.toHaveTextContent('Parada MASP')
+  })
 })
