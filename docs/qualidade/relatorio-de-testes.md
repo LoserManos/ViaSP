@@ -2,7 +2,7 @@
 
 > **Issue:** ISS-32 (#79) · **Plano:** [plano de testes](plano-de-testes.md) · **Validação manual:** [roteiro de validação do MVP](roteiro-validacao-mvp.md)
 >
-> **Execução:** 29/11/2026, sobre o estado integrado de todos os PRs da Entrega 3 (`main` + #114, #115, #116, #117, #118, #119, #121 e #122). Ferramentas: pytest 8 + pytest-cov (Python 3.14), Vitest 5 + @vitest/coverage-v8 e Playwright 1.49 (Chromium).
+> **Execução:** 29/11/2026, sobre o estado integrado de todos os PRs da Entrega 3 (`main` + #114, #115, #116, #117, #118, #119, #121 e #122). Ferramentas: pytest 8 + pytest-cov (Python 3.14), Vitest 5 + @vitest/coverage-v8 e Playwright 1.65 (Chromium).
 
 ## 1. Resumo
 
@@ -17,7 +17,7 @@
 | **Aceitação ponta a ponta** | Playwright | **28** | **28** | **0** | 100% dos critérios das US01 a US08 com pelo menos um cenário |
 | Contrato com a API real | pytest `-m integration` | 4 | 0 | 4 | Bloqueado por rede (seção 5) |
 
-**365 testes automatizados aprovados de 365** nos níveis que rodam no CI (178 + 159 + 28). Nenhum teste instável: a suíte do Playwright rodou três vezes seguidas sem falha nem nova tentativa.
+**365 testes automatizados aprovados de 365** nos níveis que rodam no CI (178 + 159 + 28). Nenhum teste instável: a suíte do Playwright rodou várias vezes seguidas, com Node 22 e Node 24, sem falha nem nova tentativa, e também passa no job de aceitação do CI.
 
 ## 2. Resultados por nível
 
