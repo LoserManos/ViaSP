@@ -13,7 +13,7 @@ Este roteiro valida o MVP **integrado, sem mocks**: build de produção servido 
 
 > Em 29/11/2026, a API real respondeu **403 da Cloudflare** a partir da máquina de desenvolvimento, até sem token, o que indica bloqueio de rede. Por isso a coluna B fica para o grupo executar de outra rede.
 
-Na coluna A, as verificações foram feitas contra a API REST da pilha completa (`curl` em `http://127.0.0.1:8767`, seção 4). O comportamento da interface correspondente está coberto pelos testes automatizados citados no plano de testes, e o passo a passo visual fica para a coluna B. A ISS-31 (#78) vai automatizar essa parte visual com Playwright sobre o ambiente A.
+Na coluna A, as verificações foram feitas contra a API REST da pilha completa (`curl` em `http://127.0.0.1:8767`, seção 4). Os critérios só de interface (✅ E2E) são verificados no navegador pelos testes de aceitação com Playwright (ISS-31, `frontend/e2e/`), sobre o mesmo ambiente A: 28 cenários, todos passando. O passo a passo com a API real fica para a coluna B.
 
 ## 2. Validação por critério
 
@@ -24,18 +24,18 @@ Legenda: ✅ passou · ❌ falhou · ☐ a executar
 | 01.1 | A tela inicial lista as linhas do ponto | Abrir o totem e esperar o carregamento | ✅ `/api/linhas` → 18 linhas da parada | ☐ |
 | 01.2 | Cada linha mostra o sentido (origem → destino) | Conferir o destino e o sentido de cada linha na lista | ✅ cada linha vem com `sentido` e `destino` (ex.: `178L-10`, sentido 2, LAUZANE PAULISTA) | ☐ |
 | 01.3 | Ponto sem ônibus tem mensagem clara | Modo `sem_previsao` na simulada, ou consultar de madrugada | ✅ `estado: sem_previsao`, `previsoes: []` | ☐ |
-| 02.1 | O teclado virtual abre e fecha por toque | Tocar no campo de busca e em "Ocultar" | — (só interface) | ☐ |
+| 02.1 | O teclado virtual abre e fecha por toque | Tocar no campo de busca e em "Ocultar" | ✅ E2E (Playwright) | ☐ |
 | 02.2 | A busca filtra por número ou destino | Digitar `702c` | ✅ `/api/linhas?termo=702c` → `['702C-10']` | ☐ |
-| 02.3 | Busca sem resultado informa e oferece limpar | Digitar `9999` e tocar em "Limpar busca" | — (só interface) | ☐ |
-| 02.4 | Tocar em uma linha abre o detalhe | Tocar em uma linha da lista | — (só interface) | ☐ |
-| 03.1 | O detalhe mostra o número, o destino e o sentido | Abrir uma linha | — (só interface) | ☐ |
+| 02.3 | Busca sem resultado informa e oferece limpar | Digitar `9999` e tocar em "Limpar busca" | ✅ E2E (Playwright) | ☐ |
+| 02.4 | Tocar em uma linha abre o detalhe | Tocar em uma linha da lista | ✅ E2E (Playwright) | ☐ |
+| 03.1 | O detalhe mostra o número, o destino e o sentido | Abrir uma linha | ✅ E2E (Playwright) | ☐ |
 | 03.2 | O detalhe mostra as paradas, com a atual destacada | Conferir o diagrama e o "Você está aqui" | ✅ `/api/linhas/2506/paradas` → 13 paradas (BABY BARIONY C/B → NOTHMANN C/B) | ☐ |
-| 03.3 | Botão de voltar sempre acessível | Tocar em "Voltar" | — (só interface) | ☐ |
+| 03.3 | Botão de voltar sempre acessível | Tocar em "Voltar" | ✅ E2E (Playwright) | ☐ |
 | 03.4 | Falha no itinerário oferece nova tentativa | Modo `indisponivel`, abrir uma linha nova e voltar para `normal` | ✅ sem cache: HTTP 503 `sptrans_indisponivel`, `tentar_novamente: true` | ☐ |
-| 04.1 | Inatividade no detalhe volta à tela inicial | Abrir uma linha e não usar mouse nem teclado por 60 s | — (só interface) | ☐ |
-| 04.2 | Qualquer toque reinicia a contagem | Durante o aviso, tocar na tela | — (só interface) | ☐ |
-| 04.3 | Busca e seleção são apagadas | Digitar uma busca, esperar 60 s | — (só interface) | ☐ |
-| 04.4 | Aviso antes do retorno | Observar os últimos 10 s | — (só interface) | ☐ |
+| 04.1 | Inatividade no detalhe volta à tela inicial | Abrir uma linha e não usar mouse nem teclado por 60 s | ✅ E2E (Playwright) | ☐ |
+| 04.2 | Qualquer toque reinicia a contagem | Durante o aviso, tocar na tela | ✅ E2E (Playwright) | ☐ |
+| 04.3 | Busca e seleção são apagadas | Digitar uma busca, esperar 60 s | ✅ E2E (Playwright) | ☐ |
+| 04.4 | Aviso antes do retorno | Observar os últimos 10 s | ✅ E2E (Playwright) | ☐ |
 | 05.1 | O mapa mostra a posição do ponto | Tocar em "Ver mapa" | ✅ `/api/totem` responde (sem GTFS local: coordenadas 0,0 → o mapa mostra o fallback em texto) | ☐ (com o GTFS instalado) |
 | 05.2 | O mapa continua informativo mesmo com falha | Sem rede ou sem GTFS | ✅ o totem sobe sem GTFS e sem SPTrans (`/api/totem` responde); o fallback em texto do mapa é coberto por `MapaDoPonto.test.jsx` | ☐ |
 | 06.1 | As previsões aparecem de forma clara e ordenada | Abrir uma linha com ônibus a caminho | ✅ `estado: sucesso`, horários ordenados `13:26, 13:36, 13:47, 14:00` | ☐ |
