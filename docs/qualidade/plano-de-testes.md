@@ -30,7 +30,7 @@ Este documento define o que será testado, em quais níveis, com quais ferrament
 | **Unitário** | Regras do domínio, parsing das respostas da SPTrans, cache e TTL, normalização de erros, hooks e componentes isolados | pytest + pytest-asyncio · Vitest + Testing Library | Local e CI |
 | **Integração** | Rotas REST com `TestClient` e SPTrans simulada (httpx `MockTransport` com as fixtures); telas com a API simulada (`vi.mock`/modo mock) | pytest (`TestClient`) · Vitest | Local e CI |
 | **Contrato com a API real** | O `ClienteSPTrans` continua entendendo as respostas atuais da Olho Vivo | pytest com `@pytest.mark.integration` | Só local, manualmente, com token (fora do CI) |
-| **Aceitação automatizada** | Cenários Dado/Quando/Então das US01 a US08 no navegador, com backend de teste e SPTrans simulada | Playwright | Local (e CI, se viável) |
+| **Aceitação automatizada** | Cenários Dado/Quando/Então das US01 a US08 no navegador, com backend de teste e SPTrans simulada | Playwright | Local e CI (job `aceitacao-e2e`) |
 | **Aceitação manual** | Cada critério das US01 a US08 executado no ambiente completo, com a API real, incluindo a tela touch do totem | Roteiro de validação (ISS-23.2) | Totem ou ambiente completo |
 
 A pirâmide é intencional: a maior parte da confiança vem de testes unitários e de integração rápidos e determinísticos. O Playwright e o roteiro manual confirmam que as partes funcionam juntas.
@@ -119,31 +119,31 @@ A meta é um piso, não um alvo. Cobertura sem asserções relevantes não conta
 
 ## 8. Matriz de rastreabilidade (US → critério → teste)
 
-Legenda: ✅ teste existente na `main` · 🔲 planejado (issue indicada) · **M** roteiro manual (ISS-23.2) · **E2E** Playwright (ISS-31)
+Legenda: ✅ teste existente · 🔲 planejado (issue indicada) · **M** roteiro manual (ISS-23.2) · **E2E** Playwright (ISS-31): `frontend/e2e/us01-us04.spec.js` e `us05-us08.spec.js`, com o ID do critério no nome de cada teste
 
 ### US01 — Linhas disponíveis no ponto e seus sentidos
 
 | # | Critério | Testes |
 | :--- | :--- | :--- |
-| 01.1 | Na tela inicial, o sistema exibe a lista das linhas do ponto | ✅ `TelaInicio.test.jsx` › "exibe as linhas com tempo estimado e navega ao selecionar" · ✅ `App.test.jsx` › "inicia na Tela Inicial exibindo a saudação e a lista de linhas" · ✅ `test_servico_consulta.py::test_buscar_linhas_sem_termo_retorna_todas`, `test_buscar_linhas_hibrido_gtfs_com_previsao_e_sem_previsao` · ✅ `test_cliente_sptrans.py::test_buscar_linhas_com_previsao_usa_previsao_parada` · 🔲 E2E `US01` · **M** |
-| 01.2 | Cada linha mostra o seu sentido (origem → destino) | ✅ `componentes.test.jsx` › "mostra número, destino e sentido da linha", "exibe origem → destino mesmo quando linha.sentido for um número" · 🔲 E2E `US01` · **M** |
+| 01.1 | Na tela inicial, o sistema exibe a lista das linhas do ponto | ✅ `TelaInicio.test.jsx` › "exibe as linhas com tempo estimado e navega ao selecionar" · ✅ `App.test.jsx` › "inicia na Tela Inicial exibindo a saudação e a lista de linhas" · ✅ `test_servico_consulta.py::test_buscar_linhas_sem_termo_retorna_todas`, `test_buscar_linhas_hibrido_gtfs_com_previsao_e_sem_previsao` · ✅ `test_cliente_sptrans.py::test_buscar_linhas_com_previsao_usa_previsao_parada` · ✅ E2E `US01` · **M** |
+| 01.2 | Cada linha mostra o seu sentido (origem → destino) | ✅ `componentes.test.jsx` › "mostra número, destino e sentido da linha", "exibe origem → destino mesmo quando linha.sentido for um número" · ✅ E2E `US01` · **M** |
 | 01.3 | Ponto sem linhas ou sem ônibus a caminho tem mensagem clara | ✅ `TelaInicio.test.jsx` › "sem busca, avisa que não há ônibus a caminho do ponto agora quando lista for vazia" · ✅ `test_cliente_sptrans.py::test_buscar_linhas_com_previsao_sem_dados_retorna_vazio` |
 
 ### US02 — Busca rápida e seleção por toque ou teclado virtual
 
 | # | Critério | Testes |
 | :--- | :--- | :--- |
-| 02.1 | O teclado virtual abre e fecha por toque | ✅ `TelaInicio.test.jsx` › "abre e fecha o teclado virtual através do botão de alternância e foco no input" · ✅ `TecladoVirtual.test.jsx` (9 testes de teclas e ações) · 🔲 E2E `US02` |
-| 02.2 | Digitar filtra as linhas por número ou destino, sem acento e sem diferenciar maiúsculas | ✅ `TelaInicio.test.jsx` › "permite digitar, apagar e limpar busca via teclado virtual" · ✅ `test_servico_consulta.py::test_buscar_linhas_filtro_por_numero`, `test_buscar_linhas_filtro_ignora_acentos_e_maiusculas` · ✅ `api.test.js` › "listarLinhas filtra corretamente por número ou destino" · ✅ `useDebounce.test.js` · 🔲 E2E `US02` · **M** |
+| 02.1 | O teclado virtual abre e fecha por toque | ✅ `TelaInicio.test.jsx` › "abre e fecha o teclado virtual através do botão de alternância e foco no input" · ✅ `TecladoVirtual.test.jsx` (9 testes de teclas e ações) · ✅ E2E `US02` |
+| 02.2 | Digitar filtra as linhas por número ou destino, sem acento e sem diferenciar maiúsculas | ✅ `TelaInicio.test.jsx` › "permite digitar, apagar e limpar busca via teclado virtual" · ✅ `test_servico_consulta.py::test_buscar_linhas_filtro_por_numero`, `test_buscar_linhas_filtro_ignora_acentos_e_maiusculas` · ✅ `api.test.js` › "listarLinhas filtra corretamente por número ou destino" · ✅ `useDebounce.test.js` · ✅ E2E `US02` · **M** |
 | 02.3 | Busca sem resultado informa e oferece limpar | ✅ `TelaInicio.test.jsx` › "com busca, diz que nenhuma linha foi encontrada e oferece limpar" · ✅ `test_servico_consulta.py::test_buscar_linhas_termo_sem_resultado_retorna_lista_vazia` |
-| 02.4 | Tocar em uma linha a seleciona e abre o detalhe | ✅ `TelaInicio.test.jsx` › "fecha o teclado virtual e navega ao selecionar uma linha" · ✅ `App.test.jsx` › "navega para a Tela de Detalhes ao tocar em uma linha…" · 🔲 E2E `US02` · **M** |
+| 02.4 | Tocar em uma linha a seleciona e abre o detalhe | ✅ `TelaInicio.test.jsx` › "fecha o teclado virtual e navega ao selecionar uma linha" · ✅ `App.test.jsx` › "navega para a Tela de Detalhes ao tocar em uma linha…" · ✅ E2E `US02` · **M** |
 
 ### US03 — Itinerário simplificado, destino e paradas principais
 
 | # | Critério | Testes |
 | :--- | :--- | :--- |
-| 03.1 | O detalhe mostra o número da linha, o destino final e o sentido | ✅ `TelaDetalheLinha.test.jsx` › "renderiza o cabeçalho com número, destino final e sentido da linha" · 🔲 E2E `US03` · **M** |
-| 03.2 | O detalhe mostra as paradas da rota, com a parada atual destacada | ✅ `TelaDetalheLinha.test.jsx` › "carrega dinamicamente as paradas da linha…", "exibe o diagrama interativo do itinerário com indicação da parada atual", "exibe todas as paradas da linha no diagrama e localiza o totem por código" · ✅ `test_api.py::test_listar_paradas_da_linha_retorna_todas_e_enriquece_gtfs` · ✅ `test_servico_consulta.py::test_consultar_paradas_*` (amostragem, limites e fixture real) · 🔲 E2E `US03` · **M** |
+| 03.1 | O detalhe mostra o número da linha, o destino final e o sentido | ✅ `TelaDetalheLinha.test.jsx` › "renderiza o cabeçalho com número, destino final e sentido da linha" · ✅ E2E `US03` · **M** |
+| 03.2 | O detalhe mostra as paradas da rota, com a parada atual destacada | ✅ `TelaDetalheLinha.test.jsx` › "carrega dinamicamente as paradas da linha…", "exibe o diagrama interativo do itinerário com indicação da parada atual", "exibe todas as paradas da linha no diagrama e localiza o totem por código" · ✅ `test_api.py::test_listar_paradas_da_linha_retorna_todas_e_enriquece_gtfs` · ✅ `test_servico_consulta.py::test_consultar_paradas_*` (amostragem, limites e fixture real) · ✅ E2E `US03` · **M** |
 | 03.3 | Há um botão de voltar sempre acessível | ✅ `TelaDetalheLinha.test.jsx` › "exibe o botão grande de voltar e dispara aoVoltar quando clicado" · ✅ `App.test.jsx` (navegação) |
 | 03.4 | Falha ao carregar o itinerário oferece nova tentativa | ✅ `TelaDetalheLinha.test.jsx` › "US03/US08: falha ao carregar o itinerário mostra aviso e \"Tentar novamente\" recarrega as paradas", "US03: falha que não permite nova tentativa no itinerário não oferece o botão" |
 
@@ -151,7 +151,7 @@ Legenda: ✅ teste existente na `main` · 🔲 planejado (issue indicada) · **M
 
 | # | Critério | Testes |
 | :--- | :--- | :--- |
-| 04.1 | Com o detalhe de uma busca anterior na tela, após o tempo de inatividade, o totem volta à tela inicial | 🔲 `inatividade.test.jsx` › "avisa antes e volta à tela inicial…" (PR #107) · 🔲 E2E `US04` · **M** |
+| 04.1 | Com o detalhe de uma busca anterior na tela, após o tempo de inatividade, o totem volta à tela inicial | 🔲 `inatividade.test.jsx` › "avisa antes e volta à tela inicial…" (PR #107) · ✅ E2E `US04` · **M** |
 | 04.2 | Qualquer toque reinicia a contagem | 🔲 `useInatividade.test.js` › "reinicia a contagem com o evento %s" (PR #107) |
 | 04.3 | A busca digitada e a linha selecionada são apagadas | 🔲 `inatividade.test.jsx` › "apaga a busca digitada ao voltar por inatividade" (PR #107) · **M** |
 | 04.4 | Um aviso aparece antes do retorno | 🔲 `useInatividade.test.js` › "entra em aviso nos últimos segundos…" · `inatividade.test.jsx` › "\"Continuar aqui\" cancela o retorno…" (PR #107) · **M** |
@@ -160,31 +160,31 @@ Legenda: ✅ teste existente na `main` · 🔲 planejado (issue indicada) · **M
 
 | # | Critério | Testes |
 | :--- | :--- | :--- |
-| 05.1 | O mapa mostra claramente a posição do ponto | ✅ `MapaDoPonto.test.jsx` › "centra o mapa nas coordenadas de /api/totem…" · ✅ `TelaMapa.test.jsx` › "renderiza o mapa Leaflet real com marcador do totem…" · ✅ `test_api.py::test_totem_usa_dados_do_gtfs` · 🔲 E2E `US05` · **M** |
+| 05.1 | O mapa mostra claramente a posição do ponto | ✅ `MapaDoPonto.test.jsx` › "centra o mapa nas coordenadas de /api/totem…" · ✅ `TelaMapa.test.jsx` › "renderiza o mapa Leaflet real com marcador do totem…" · ✅ `test_api.py::test_totem_usa_dados_do_gtfs` · ✅ E2E `US05` · **M** |
 | 05.2 | A informação continua disponível mesmo com falha (exibição contínua) | ✅ `MapaDoPonto.test.jsx` › fallbacks com endereço em texto (falha de tiles, coordenadas 0,0, falha de `/api/totem`) · ✅ `test_api.py::test_totem_sobe_sem_gtfs`, `test_totem_sobe_com_parada_fora_do_gtfs_e_sem_sptrans` |
 
 ### US06 — Previsão de chegada dos próximos ônibus
 
 | # | Critério | Testes |
 | :--- | :--- | :--- |
-| 06.1 | As previsões dos próximos ônibus aparecem de forma clara | ✅ `TelaDetalheLinha.test.jsx` › "carrega e exibe as previsões de chegada dos próximos veículos" · ✅ `TelaInicio.test.jsx` › "calcula e exibe previsões dinâmicas em vez de valores fixos" · ✅ `test_servico_consulta.py::test_consultar_previsoes_sucesso_e_ordenacao` · ✅ `test_cliente_sptrans.py::test_obter_previsoes_com_fixture_real` · ✅ `test_dominio.py::test_calcular_tempo_de_espera_*` · 🔲 E2E `US06` · **M** |
+| 06.1 | As previsões dos próximos ônibus aparecem de forma clara | ✅ `TelaDetalheLinha.test.jsx` › "carrega e exibe as previsões de chegada dos próximos veículos" · ✅ `TelaInicio.test.jsx` › "calcula e exibe previsões dinâmicas em vez de valores fixos" · ✅ `test_servico_consulta.py::test_consultar_previsoes_sucesso_e_ordenacao` · ✅ `test_cliente_sptrans.py::test_obter_previsoes_com_fixture_real` · ✅ `test_dominio.py::test_calcular_tempo_de_espera_*` · ✅ E2E `US06` · **M** |
 | 06.2 | A informação é atualizada continuamente (polling e contagem regressiva) | ✅ `TelaDetalheLinha.test.jsx` › "atualiza as previsões automaticamente via polling periódico", "executa contagem regressiva local…", "mantém contagem regressiva ativa…" · ✅ `TelaInicio.test.jsx` › "atualiza periodicamente as previsões…" · ✅ `test_servico_consulta.py::test_consultar_previsoes_usa_cache_com_ttl_curto_e_relogio_simulado` · **M** |
-| 06.3 | Sem ônibus a caminho, o sistema informa "sem previsão" sem tratar como erro | ✅ `TelaDetalheLinha.test.jsx` › "exibe Sem previsão no momento quando a consulta de previsões vier vazia" · ✅ `TelaInicio.test.jsx` › "exibe \"Sem previsão\" sem alerta de erro…" · ✅ `test_cliente_sptrans.py::test_obter_previsoes_sem_veiculos_retorna_estado_sem_previsao` · 🔲 E2E `US06` |
+| 06.3 | Sem ônibus a caminho, o sistema informa "sem previsão" sem tratar como erro | ✅ `TelaDetalheLinha.test.jsx` › "exibe Sem previsão no momento quando a consulta de previsões vier vazia" · ✅ `TelaInicio.test.jsx` › "exibe \"Sem previsão\" sem alerta de erro…" · ✅ `test_cliente_sptrans.py::test_obter_previsoes_sem_veiculos_retorna_estado_sem_previsao` · ✅ E2E `US06` |
 
 ### US07 — Horário da última atualização da previsão
 
 | # | Critério | Testes |
 | :--- | :--- | :--- |
-| 07.1 | O horário da última atualização aparece claramente | ✅ `TelaDetalheLinha.test.jsx` › "exibe o horário de referência da última atualização na interface" · ✅ `TelaInicio.test.jsx` › "atualiza periodicamente as previsões e o horário de atualização" · 🔲 E2E `US07` · **M** |
+| 07.1 | O horário da última atualização aparece claramente | ✅ `TelaDetalheLinha.test.jsx` › "exibe o horário de referência da última atualização na interface" · ✅ `TelaInicio.test.jsx` › "atualiza periodicamente as previsões e o horário de atualização" · ✅ E2E `US07` · **M** |
 | 07.2 | Dados antigos são sinalizados como desatualizados | ✅ `TelaDetalheLinha.test.jsx` › "exibe alerta de previsão desatualizada quando o payload indicar desatualizado=true", "…quando o tempo sem atualização ultrapassar o limite" · ✅ `test_api.py::test_rotas_expoem_indicador_desatualizado_quando_sptrans_cai` · ✅ `test_servico_consulta.py::test_*_serve_ultimo_resultado_desatualizado_quando_api_cai` · ✅ `api.test.js` › "lê o cabeçalho X-Dados-Desatualizados…" |
 
 ### US08 — Falhas, indisponibilidade e nova tentativa
 
 | # | Critério | Testes |
 | :--- | :--- | :--- |
-| 08.1 | Cobertura das falhas: backend fora do ar, SPTrans indisponível, autenticação, tempo esgotado e sem previsão | ✅ `api.test.js` › "cobre todos os tipos obrigatórios de falha…", "normaliza erro de conexão…", "normaliza erro de timeout…", "propaga erros HTTP 503 (SPTrans) e 502 (autenticação)…", "aborta requisição lenta…" · ✅ `test_api.py::test_erros_da_sptrans_seguem_formato_padrao` · ✅ `test_cliente_sptrans.py::test_autenticar_*`, `test_requisicao_*` · 🔲 E2E `US08` (forçar cada falha no backend de teste) · **M** |
+| 08.1 | Cobertura das falhas: backend fora do ar, SPTrans indisponível, autenticação, tempo esgotado e sem previsão | ✅ `api.test.js` › "cobre todos os tipos obrigatórios de falha…", "normaliza erro de conexão…", "normaliza erro de timeout…", "propaga erros HTTP 503 (SPTrans) e 502 (autenticação)…", "aborta requisição lenta…" · ✅ `test_api.py::test_erros_da_sptrans_seguem_formato_padrao` · ✅ `test_cliente_sptrans.py::test_autenticar_*`, `test_requisicao_*` · ✅ E2E `US08` · **M** |
 | 08.2 | Mensagens claras e sem termos técnicos | ✅ `api.test.js` › "cobre todos os tipos obrigatórios de falha sem termos técnicos nas mensagens" · ✅ `AvisoErro.test.jsx` › "exibe título e mensagem do catálogo para o código %s" · **M** (leitura por alguém fora do grupo, ISS-20.1) |
-| 08.3 | "Tentar novamente" refaz a consulta e o aviso some quando a falha passa | ✅ `AvisoErro.test.jsx` › "refaz a chamada quando o usuário toca em \"Tentar novamente\"" · ✅ `TelaInicio.test.jsx` e `TelaDetalheLinha.test.jsx` › "exibe AvisoErro para %s e some ao tentar novamente com sucesso" · 🔲 E2E `US08` · **M** |
+| 08.3 | "Tentar novamente" refaz a consulta e o aviso some quando a falha passa | ✅ `AvisoErro.test.jsx` › "refaz a chamada quando o usuário toca em \"Tentar novamente\"" · ✅ `TelaInicio.test.jsx` e `TelaDetalheLinha.test.jsx` › "exibe AvisoErro para %s e some ao tentar novamente com sucesso" · ✅ E2E `US08` · **M** |
 | 08.4 | Dado anterior continua visível, marcado como desatualizado | ✅ `TelaInicio.test.jsx` › "mantém as linhas anteriores marcadas como desatualizadas se o polling falhar" · ✅ `TelaDetalheLinha.test.jsx` › "mantém a última previsão visível marcada como desatualizada se o polling falhar" · ✅ `test_servico_consulta.py::test_consultar_previsoes_sem_cache_anterior_retorna_estado_falha_e_nao_cacheia_erro` |
 | 08.5 | Parâmetros inválidos retornam erro padronizado, sem nova tentativa | ✅ `test_api.py::test_parametro_invalido_retorna_422_no_formato_padrao`, `test_parametro_obrigatorio_ausente_retorna_422` · ✅ `AvisoErro.test.jsx` › "oculta o botão quando o erro não permite nova tentativa" |
 
@@ -206,7 +206,6 @@ Legenda: ✅ teste existente na `main` · 🔲 planejado (issue indicada) · **M
 | :--- | :--- | :--- |
 | Teste de contrato com a API real (`tests/test_contrato_sptrans.py`) ainda sem execução bem-sucedida registrada: em 28/11/2026 a API respondeu 403 da Cloudflare a partir da máquina de desenvolvimento, mesmo sem token | Rodar `pytest -m integration -v` de outra rede, em horário de operação, e registrar o resultado | ISS-29.4 (#76) |
 | Testes de inatividade ainda não estão na `main` | Mergear o PR #107 | ISS-21 (#72) |
-| Não há testes no navegador | Configurar o Playwright com backend de teste e escrever um cenário por critério, com o ID da US no nome | ISS-31 (#78) |
 | Roteiro manual: o ambiente completo com a SPTrans simulada foi validado em 29/11/2026; falta a coluna com a API real | Executar a coluna B de [`roteiro-validacao-mvp.md`](roteiro-validacao-mvp.md) | ISS-23.2 (#74) |
 
 ---
@@ -223,6 +222,10 @@ pytest -m integration                # contrato com a API real (requer SPTRANS_T
 # Frontend (na pasta frontend/)
 npm run lint
 npm run format:check
-npm test
+npm test                             # ou npm run test:cobertura
 npm run build
+
+# Aceitação ponta a ponta (na pasta frontend/; sobe a SPTrans simulada e o backend sozinho)
+npx playwright install chromium      # uma vez
+PYTHON=../backend/.venv/bin/python npm run test:e2e
 ```

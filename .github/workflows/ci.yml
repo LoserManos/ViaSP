@@ -109,4 +109,54 @@ jobs:
       - name: Build de produção
         run: npm run build
 
+  aceitacao-e2e:
+    name: Aceitação E2E (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [backend-lint-and-test, frontend-lint-and-test]
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Instalar dependências do backend
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependências do frontend e o Chromium
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Executar testes de aceitação (US01 a US08)
+        working-directory: frontend
+        timeout-minutes: 8
+        env:
+          PYTHON: python
+        run: npm run test:e2e
+
+      - name: Publicar relatório do Playwright
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-playwright
+          path: frontend/playwright-report/
+          retention-days: 7
 
