@@ -11,7 +11,8 @@ CREATE TABLE IF NOT EXISTS log_consulta (
     totem_id       TEXT    NOT NULL,
     codigo_parada  INTEGER,
     codigo_linha   INTEGER,
-    estado         TEXT    NOT NULL,   -- sucesso | sem_previsao | falha
+    estado         TEXT    NOT NULL,   -- sucesso | sem_previsao | falha (resultado da consulta à SPTrans)
+    desatualizado  INTEGER NOT NULL DEFAULT 0,  -- 1 quando o totem exibiu o último dado em cache
     latencia_ms    INTEGER,
     erro           TEXT,
     criado_em      TEXT    NOT NULL DEFAULT (datetime('now'))
@@ -57,7 +58,15 @@ def conectar(caminho: str) -> Iterator[sqlite3.Connection]:
         conexao.close()
 
 
+def _migrar_log_consulta(conexao: sqlite3.Connection) -> None:
+    """Bancos criados antes da coluna `desatualizado` (#112) ganham a coluna sem perder os logs."""
+    colunas = {linha["name"] for linha in conexao.execute("PRAGMA table_info(log_consulta)")}
+    if "desatualizado" not in colunas:
+        conexao.execute("ALTER TABLE log_consulta ADD COLUMN desatualizado INTEGER NOT NULL DEFAULT 0")
+
+
 def inicializar_banco(caminho: str) -> None:
     Path(caminho).parent.mkdir(parents=True, exist_ok=True)
     with conectar(caminho) as conexao:
         conexao.executescript(SCHEMA)
+        _migrar_log_consulta(conexao)
