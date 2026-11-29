@@ -268,10 +268,10 @@ export function TelaDetalheLinha({
     )
   }
 
-  const from = linhaAtiva.origem || 'Terminal Origem'
-  const to = linhaAtiva.destino || 'Terminal Destino'
-  const hours = linhaAtiva.horario_funcionamento || '4h40 – 0h30'
-  const headway = linhaAtiva.intervalo_medio || 12
+  const from = linhaAtiva.origem || ''
+  const to = linhaAtiva.destino || ''
+  const hours = linhaAtiva.horario_funcionamento
+  const headway = linhaAtiva.intervalo_medio
 
   const totemParadaNome = totemParada?.nome || ''
   const totemCodigo = totemParada?.codigo
@@ -289,15 +289,15 @@ export function TelaDetalheLinha({
           return {
             name,
             transfer,
-            access: p.access !== undefined ? p.access : true,
+            access: p.access === true,
             codigo: p.codigo,
           }
         })
       : [
-          { name: from, access: true },
-          { name: totemParadaNome, access: true, codigo: totemCodigo },
-          { name: to, access: true },
-        ]
+          { name: from },
+          { name: totemParadaNome, codigo: totemCodigo },
+          { name: to },
+        ].filter((s) => s.name)
 
   const stops = stopsBase
   const towards = to
@@ -409,9 +409,11 @@ export function TelaDetalheLinha({
               <Icon name="route" size={19} /> Linha de ônibus
             </div>
             <h2 id="line-title">Destino: {towards}</h2>
-            <div className="sr-only">
-              Sentido: {from} → {to}
-            </div>
+            {from && to && (
+              <div className="sr-only">
+                Sentido: {from} → {to}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -607,20 +609,20 @@ export function TelaDetalheLinha({
           )}
 
           <dl className="line-facts">
+            {hours && (
+              <div>
+                <dt>Funcionamento</dt>
+                <dd>{hours}</dd>
+              </div>
+            )}
+            {headway && (
+              <div>
+                <dt>Intervalo médio</dt>
+                <dd>{headway} min</dd>
+              </div>
+            )}
             <div>
-              <dt>Funcionamento</dt>
-              <dd>{hours}</dd>
-            </div>
-            <div>
-              <dt>Intervalo médio</dt>
-              <dd>{headway} min</dd>
-            </div>
-            <div>
-              <dt>Tarifa</dt>
-              <dd>R$ 5,00</dd>
-            </div>
-            <div>
-              <dt>Até o fim</dt>
+              <dt>Até o fim (estimativa)</dt>
               <dd>
                 {totemNoItinerario
                   ? `${Math.round((stops.length - 1 - hereIdx) * MIN_PER_STOP)} min`
@@ -628,11 +630,6 @@ export function TelaDetalheLinha({
               </dd>
             </div>
           </dl>
-
-          <p className="detail-note">
-            <Icon name="accessibility" size={18} /> Frota com elevador e espaço
-            para cadeira de rodas.
-          </p>
 
           <button type="button" className="detail-cta" onClick={handlerMap}>
             Ver linha no mapa <Icon name="arrow" size={18} />

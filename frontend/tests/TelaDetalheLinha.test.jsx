@@ -635,8 +635,46 @@ describe('TelaDetalheLinha (ISS-17 / US06 / US07)', () => {
     ).toBeInTheDocument()
     expect(screen.queryByText('Você está aqui')).not.toBeInTheDocument()
     expect(screen.queryByText(/^\+\d+ min$/)).not.toBeInTheDocument()
-    expect(screen.getByText('Até o fim').nextElementSibling).toHaveTextContent(
-      '—'
+    expect(
+      screen.getByText('Até o fim (estimativa)').nextElementSibling
+    ).toHaveTextContent('—')
+  })
+
+  it('não exibe dados que a API não fornece: tarifa, funcionamento, intervalo e acessibilidade (ISS-33)', async () => {
+    vi.spyOn(api, 'obterPrevisoes').mockResolvedValue(previsoesExemplo)
+    vi.spyOn(api, 'listarParadasDaLinha').mockResolvedValue([
+      { codigo: 101, nome: 'Terminal Origem Real' },
+      { codigo: 102, nome: 'Av. Rebouças, 100', access: true },
+      { codigo: 104, nome: 'Terminal Destino Real' },
+    ])
+
+    render(<TelaDetalheLinha linha={linhaExemplo} aoVoltar={vi.fn()} />)
+
+    expect(await screen.findByText('Terminal Origem Real')).toBeInTheDocument()
+    expect(screen.queryByText('Tarifa')).not.toBeInTheDocument()
+    expect(screen.queryByText(/R\$/)).not.toBeInTheDocument()
+    expect(screen.queryByText('Funcionamento')).not.toBeInTheDocument()
+    expect(screen.queryByText('Intervalo médio')).not.toBeInTheDocument()
+    expect(screen.queryByText(/frota com elevador/i)).not.toBeInTheDocument()
+    // Só a parada que a API marcou como acessível ganha o selo
+    expect(screen.getAllByText('Parada acessível')).toHaveLength(1)
+  })
+
+  it('mostra funcionamento e intervalo quando a linha traz esses dados', async () => {
+    vi.spyOn(api, 'obterPrevisoes').mockResolvedValue(previsoesExemplo)
+
+    render(
+      <TelaDetalheLinha
+        linha={{
+          ...linhaExemplo,
+          horario_funcionamento: '4h00 – 0h00',
+          intervalo_medio: 8,
+        }}
+        aoVoltar={vi.fn()}
+      />
     )
+
+    expect(await screen.findByText('4h00 – 0h00')).toBeInTheDocument()
+    expect(screen.getByText('8 min')).toBeInTheDocument()
   })
 })
