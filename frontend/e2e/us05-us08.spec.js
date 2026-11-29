@@ -59,6 +59,7 @@ test.describe('US06: previsão de chegada dos próximos ônibus', () => {
     await expect(
       painel(page).getByText('PRÓXIMO ÔNIBUS NESTA PARADA', { exact: false })
     ).toBeVisible()
+    await expect(painel(page).getByText('14:00')).toBeVisible()
     const texto = await painel(page).innerText()
     const horarios = ['13:26', '13:36', '13:47', '14:00'].map((h) =>
       texto.indexOf(h)
