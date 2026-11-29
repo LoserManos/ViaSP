@@ -1,0 +1,149 @@
+# Relatório de Testes — ViaSP (Entrega 3)
+
+> **Issue:** ISS-32 (#79) · **Plano:** [plano de testes](plano-de-testes.md) · **Validação manual:** [roteiro de validação do MVP](roteiro-validacao-mvp.md)
+>
+> **Execução:** 29/11/2026, sobre o estado integrado de todos os PRs da Entrega 3 (`main` + #114, #115, #116, #117, #118, #119, #121 e #122). Ferramentas: pytest 8 + pytest-cov (Python 3.14), Vitest 5 + @vitest/coverage-v8 e Playwright 1.65 (Chromium).
+
+## 1. Resumo
+
+| Nível | Ferramenta | Testes | Aprovados | Reprovados | Cobertura |
+| :--- | :--- | ---: | ---: | ---: | :--- |
+| Unitário (backend) | pytest | 138 | 138 | 0 | — (ver total) |
+| Integração (backend: rotas com `TestClient`) | pytest | 40 | 40 | 0 | — (ver total) |
+| **Total backend** | pytest | **178** | **178** | **0** | **97%** das linhas de `app/` (mínimo exigido no CI: 80%) |
+| Unitário (frontend: componentes, hooks, serviços) | Vitest | 88 | 88 | 0 | — (ver total) |
+| Integração (frontend: telas e `App` com a API simulada) | Vitest | 71 | 71 | 0 | — (ver total) |
+| **Total frontend** | Vitest | **159** | **159** | **0** | **93,8%** das linhas de `src/` (82,7% ramos · 91,3% funções) |
+| **Aceitação ponta a ponta** | Playwright | **28** | **28** | **0** | 100% dos critérios das US01 a US08 com pelo menos um cenário |
+| Contrato com a API real | pytest `-m integration` | 4 | 0 | 4 | Bloqueado por rede (seção 5) |
+
+**365 testes automatizados aprovados de 365** nos níveis que rodam no CI (178 + 159 + 28). Nenhum teste instável: a suíte do Playwright rodou várias vezes seguidas, com Node 22 e Node 24, sem falha nem nova tentativa, e também passa no job de aceitação do CI.
+
+## 2. Resultados por nível
+
+### 2.1 Backend (pytest)
+
+| Arquivo | Nível | Casos | Resultado |
+| :--- | :--- | ---: | :--- |
+| `test_cliente_sptrans.py` | Unitário (SPTrans simulada com `httpx.MockTransport` + fixtures reais) | 45 | ✅ |
+| `test_servico_consulta.py` | Unitário (cache, TTL, fallback, linhas híbridas, ordenação) | 35 | ✅ |
+| `test_repositorio_paradas.py` | Unitário (importação do GTFS e itinerários) | 23 | ✅ |
+| `test_dominio.py` | Unitário | 18 | ✅ |
+| `test_banco.py` | Unitário (SQLite temporário, logs, migração) | 8 | ✅ |
+| `test_sptrans_simulada.py` | Unitário (o próprio simulador usado no E2E) | 7 | ✅ |
+| `test_main_cli.py` | Unitário (CLI `python -m app`) | 2 | ✅ |
+| `test_integracao_rotas.py` | Integração (rota → serviço → cliente; um cenário por critério da US08) | 17 | ✅ |
+| `test_api.py` | Integração (contrato `/api`, formato de erro, logs em segundo plano) | 14 | ✅ |
+| `test_api_dev.py` | Integração (rotas `/api/dev`) | 5 | ✅ |
+| `test_frontend_estatico.py` | Integração (build servido na mesma origem) | 4 | ✅ |
+
+Cobertura por módulo (linhas): `dominio` 100% · `persistencia` 100% · `api` 96 a 100% · `servicos/cliente_sptrans.py` 95% · `servicos/servico_consulta.py` 93% · `main.py` 98% · **total 97%**. As linhas restantes são ramos defensivos (exceções inesperadas) e o `if __name__ == "__main__"` da CLI.
+
+### 2.2 Frontend (Vitest)
+
+| Arquivo | Nível | Testes | Resultado |
+| :--- | :--- | ---: | :--- |
+| `api.test.js` | Unitário (cliente HTTP, timeout, catálogo de erros) | 19 | ✅ |
+| `componentes.test.jsx` | Unitário (base, cabeçalho, rodapé, `ItemLinha`, ícones, tokens) | 19 | ✅ |
+| `AvisoErro.test.jsx` | Unitário | 9 | ✅ |
+| `TecladoVirtual.test.jsx` | Unitário | 9 | ✅ |
+| `quiosque.test.js` | Unitário (trava do modo quiosque) | 9 | ✅ |
+| `useInatividade.test.js` | Unitário (relógio simulado) | 9 | ✅ |
+| `MapaDoPonto.test.jsx` | Unitário | 5 | ✅ |
+| `AvisoInatividade.test.jsx` | Unitário | 3 | ✅ |
+| `modoDev.test.jsx` | Unitário | 3 | ✅ |
+| `useDebounce.test.js` | Unitário | 3 | ✅ |
+| `TelaDetalheLinha.test.jsx` | Integração (tela com a API simulada) | 30 | ✅ |
+| `TelaInicio.test.jsx` | Integração | 25 | ✅ |
+| `TelaMapa.test.jsx` | Integração | 7 | ✅ |
+| `App.test.jsx` | Integração (navegação) | 5 | ✅ |
+| `inatividade.test.jsx` | Integração (`App` + inatividade) | 4 | ✅ |
+
+Cobertura por pasta (linhas): `hooks` 100% · `componentes` 98,6% · `telas` 94,0% · `servicos` 89,9%. Todas acima das metas do plano (80% para `servicos` e `hooks`, 70% para `telas` e `componentes`), que quebram o CI se não forem atingidas.
+
+### 2.3 Aceitação ponta a ponta (Playwright)
+
+O build de produção é servido pelo backend real, contra a SPTrans simulada com as respostas reais do spike #54, no Chromium. **28 de 28 cenários aprovados** em 11,9 s. Os cenários estão em `frontend/e2e/us01-us04.spec.js` e `us05-us08.spec.js`, e cada nome traz o ID do critério. A suíte roda no CI no job "Aceitação E2E (Playwright)".
+
+## 3. Status de cada critério de aceitação (matriz do [plano de testes](plano-de-testes.md#8-matriz-de-rastreabilidade-us--critério--teste))
+
+Legenda: ✅ passou · ☐ pendente · — não se aplica
+
+| Critério | Unit./Integ. | E2E | Manual, ambiente simulado | Manual, API real |
+| :--- | :---: | :---: | :---: | :---: |
+| 01.1 Linhas do ponto | ✅ | ✅ | ✅ | ☐ |
+| 01.2 Sentido de cada linha | ✅ | ✅ | ✅ | ☐ |
+| 01.3 Sem ônibus a caminho | ✅ | ✅ | ✅ | ☐ |
+| 02.1 Teclado virtual | ✅ | ✅ | — | ☐ |
+| 02.2 Filtro por número ou destino | ✅ | ✅ | ✅ | ☐ |
+| 02.3 Busca sem resultado + limpar | ✅ | ✅ | — | ☐ |
+| 02.4 Seleção abre o detalhe | ✅ | ✅ | — | ☐ |
+| 03.1 Número, destino e sentido | ✅ | ✅ | — | ☐ |
+| 03.2 Paradas + "Você está aqui" | ✅ | ✅ | ✅ | ☐ |
+| 03.3 Voltar | ✅ | ✅ | — | ☐ |
+| 03.4 Falha no itinerário + nova tentativa | ✅ | ✅ | ✅ | ☐ |
+| 04.1 Retorno por inatividade | ✅ | ✅ | — | ☐ |
+| 04.2 Toque reinicia a contagem | ✅ | ✅ | — | ☐ |
+| 04.3 Busca apagada | ✅ | ✅ | — | ☐ |
+| 04.4 Aviso antes do retorno | ✅ | ✅ | — | ☐ |
+| 05.1 Posição no mapa | ✅ | ✅ | ✅ | ☐ |
+| 05.2 Mapa continua informativo | ✅ | ✅ | ✅ | ☐ |
+| 06.1 Previsões claras e ordenadas | ✅ | ✅ | ✅ | ☐ |
+| 06.2 Atualização contínua | ✅ | ✅ | ✅ | ☐ |
+| 06.3 "Sem previsão" não é erro | ✅ | ✅ | ✅ | ☐ |
+| 07.1 Horário da atualização | ✅ | ✅ | ✅ | ☐ |
+| 07.2 Dado desatualizado sinalizado | ✅ | ✅ | ✅ | ☐ |
+| 08.1 Cobertura das falhas | ✅ | ✅ | ✅ | ☐ |
+| 08.2 Mensagens sem termos técnicos | ✅ | ✅ | — | ☐ (leitura por alguém de fora do grupo) |
+| 08.3 "Tentar novamente" | ✅ | ✅ | ✅ | ☐ |
+| 08.4 Dado anterior mantido | ✅ | ✅ | ✅ | ☐ |
+| 08.5 Erro padronizado | ✅ | ✅ | ✅ | — |
+
+**Todos os critérios das US01 a US08 passaram nos testes automatizados (unitários, de integração e E2E).** A única coluna pendente é a passagem manual com a API Olho Vivo real (seção 5).
+
+## 4. Defeitos encontrados e correções
+
+| # | Defeito | Encontrado por | Gravidade | Correção | Situação |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| D1 | Tela inicial mostrava um local inventado do protótipo ("Av. Paulista, 1578" e "Parada MASP") | Validação do MVP (ISS-23) | Crítico | PR #114 + teste de regressão | Corrigido |
+| D2 | "Você está aqui" caía em qualquer parada com "MASP" no nome | Validação do MVP | Crítico | PR #114 + teste | Corrigido |
+| D3 | Dados de mock iam no bundle de produção | Validação do MVP | Alto | PR #114 (carregamento sob demanda) | Corrigido |
+| D4 | Log de uso gravava falha atendida pelo cache como `sucesso` e a parada da resposta da SPTrans | Validação do MVP | Baixo | PR #115 (#112) + testes | Corrigido |
+| D5 | "Você está aqui" na primeira parada quando o totem não está no itinerário | Validação do MVP | Médio | PR #116 (#113) + teste | Corrigido |
+| D6 | Detalhe exibia tarifa, horário de funcionamento, intervalo e acessibilidade que nenhuma fonte fornece | Varredura de refatoração (ISS-33) | Médio | PR #119 + testes | Corrigido |
+| D7 | Dois testes de serviço **nunca rodavam** (arquivo `teste_*.py` fora do padrão do pytest) | Varredura de refatoração | Médio (falsa sensação de cobertura) | PR #119 (171 → 173 testes) | Corrigido |
+| D8 | Linha do GTFS sem previsão era trocada por outra linha da SPTrans (8000-10 virava 8000-1; 702C-10 sumia) | **Testes E2E (Playwright)** | Alto | PR #121 (#120) + teste de regressão | Corrigido |
+| D9 | Timeout do frontend (10 s) menor que o pior caso do backend: o cache desatualizado nunca chegava à tela | Revisão do PR #106 | Médio | Commit `5fd1b84` (timeout de 30 s) | Corrigido |
+
+Não ficou nenhum defeito aberto para as US01 a US08.
+
+## 5. Pendências
+
+| Pendência | Motivo | Próximo passo | Issue |
+| :--- | :--- | :--- | :--- |
+| **Teste de contrato com a API real** (4 testes) falhou | Em 29/11/2026, a API Olho Vivo respondeu **HTTP 403 da Cloudflare** a partir da máquina de desenvolvimento, até em `/Linha/Buscar` sem token. É um bloqueio de rede, não do código nem do token | Rodar `cd backend && pytest -m integration -v` de outra rede, em horário de operação, e registrar o resultado aqui | #76 (ISS-29.4) |
+| Passagem manual com a API real (coluna B do roteiro) | Mesmo bloqueio | Executar o [roteiro](roteiro-validacao-mvp.md), coluna B, no PC | #74 (ISS-23.2) |
+| Clareza das mensagens lida por alguém de fora do grupo | Depende de uma pessoa externa | Pedir a leitura do [catálogo de erros](../produto/catalogo-erros.md) | ISS-20.1 |
+
+## 6. Análise
+
+- **Pirâmide equilibrada.** São 226 testes unitários (138 + 88), 111 de integração (40 + 71) e 28 de aceitação. Os testes rápidos e determinísticos, que levam menos de 10 s no total, protegem as regras de negócio, e os testes no navegador confirmam que as partes funcionam juntas.
+- **O que mais encontrou defeitos:**
+  - a **validação ponta a ponta** encontrou D1 a D5;
+  - a **varredura de refatoração** encontrou D6 e D7;
+  - o **Playwright** encontrou D8.
+
+  D8 passava em todos os testes unitários, porque os mocks devolviam só a linha certa. Ele só apareceu quando a SPTrans simulada passou a responder como a busca aproximada real.
+- **Simulador com respostas reais.** Gravar as respostas da Olho Vivo no spike (#54) e reaproveitá-las nos três níveis foi o que permitiu testar todos os tipos de falha sem depender da rede. Esse mesmo bloqueio de rede (403) afeta o teste de contrato com a API real.
+- **Riscos residuais:**
+  - a integração real ainda não teve uma execução bem-sucedida registrada nesta máquina;
+  - a cobertura de ramos do frontend (82,7%) é menor que a de linhas, principalmente nos fallbacks visuais da `TelaDetalheLinha`, apontada como dívida técnica no [relatório de refatorações](relatorio-de-refatoracoes.md#4-dívida-técnica-restante-para-as-próximas-iterações).
+
+## 7. Como reproduzir
+
+```bash
+cd backend && pytest --cov --junitxml=pytest.xml          # 178 testes, 97%
+cd backend && pytest -m integration -v                     # contrato real (precisa de SPTRANS_TOKEN e rede liberada)
+cd frontend && npm run test:cobertura                      # 159 testes, 93,8%
+cd frontend && PYTHON=../backend/.venv/bin/python npm run test:e2e   # 28 cenários
+```
