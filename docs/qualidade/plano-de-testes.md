@@ -202,9 +202,7 @@ Legenda: ✅ teste existente · 🔲 planejado (issue indicada) · **M** roteiro
 
 ## 9. Lacunas conhecidas e próximos passos
 
-| Lacuna | Ação | Issue |
-| :--- | :--- | :--- |
-| Roteiro manual: o ambiente completo com a SPTrans simulada foi validado em 29/11/2026; falta a coluna com a API real | Executar a coluna B de [`roteiro-validacao-mvp.md`](roteiro-validacao-mvp.md) | ISS-23.2 (#74) |
+Todas as lacunas previstas para o MVP da Entrega 3 (cobertura do backend e do frontend, suíte E2E no Playwright, teste de contrato com a API real e validação manual das colunas A e B do [roteiro de validação](roteiro-validacao-mvp.md)) foram encerradas em 29/11/2026. Fica apenas a melhoria opcional de validar o [catálogo de erros](../produto/catalogo-erros.md) com uma pessoa de fora do grupo (ISS-20.1) e a validação em tela touch dedicada quando o hardware do totem for montado (ISS-22.2).
 
 ---
 

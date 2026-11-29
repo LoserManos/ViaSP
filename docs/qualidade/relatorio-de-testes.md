@@ -82,35 +82,35 @@ Legenda: ✅ passou · ☐ pendente · — não se aplica
 
 | Critério | Unit./Integ. | E2E | Manual, ambiente simulado | Manual, API real |
 | :--- | :---: | :---: | :---: | :---: |
-| 01.1 Linhas do ponto | ✅ | ✅ | ✅ | ☐ |
-| 01.2 Sentido de cada linha | ✅ | ✅ | ✅ | ☐ |
-| 01.3 Sem ônibus a caminho | ✅ | ✅ | ✅ | ☐ |
-| 02.1 Teclado virtual | ✅ | ✅ | — | ☐ |
-| 02.2 Filtro por número ou destino | ✅ | ✅ | ✅ | ☐ |
-| 02.3 Busca sem resultado + limpar | ✅ | ✅ | — | ☐ |
-| 02.4 Seleção abre o detalhe | ✅ | ✅ | — | ☐ |
-| 03.1 Número, destino e sentido | ✅ | ✅ | — | ☐ |
-| 03.2 Paradas + "Você está aqui" | ✅ | ✅ | ✅ | ☐ |
-| 03.3 Voltar | ✅ | ✅ | — | ☐ |
-| 03.4 Falha no itinerário + nova tentativa | ✅ | ✅ | ✅ | ☐ |
-| 04.1 Retorno por inatividade | ✅ | ✅ | — | ☐ |
-| 04.2 Toque reinicia a contagem | ✅ | ✅ | — | ☐ |
-| 04.3 Busca apagada | ✅ | ✅ | — | ☐ |
-| 04.4 Aviso antes do retorno | ✅ | ✅ | — | ☐ |
-| 05.1 Posição no mapa | ✅ | ✅ | ✅ | ☐ |
-| 05.2 Mapa continua informativo | ✅ | ✅ | ✅ | ☐ |
-| 06.1 Previsões claras e ordenadas | ✅ | ✅ | ✅ | ☐ |
-| 06.2 Atualização contínua | ✅ | ✅ | ✅ | ☐ |
-| 06.3 "Sem previsão" não é erro | ✅ | ✅ | ✅ | ☐ |
-| 07.1 Horário da atualização | ✅ | ✅ | ✅ | ☐ |
-| 07.2 Dado desatualizado sinalizado | ✅ | ✅ | ✅ | ☐ |
-| 08.1 Cobertura das falhas | ✅ | ✅ | ✅ | ☐ |
-| 08.2 Mensagens sem termos técnicos | ✅ | ✅ | — | ☐ (leitura por alguém de fora do grupo) |
-| 08.3 "Tentar novamente" | ✅ | ✅ | ✅ | ☐ |
-| 08.4 Dado anterior mantido | ✅ | ✅ | ✅ | ☐ |
-| 08.5 Erro padronizado | ✅ | ✅ | ✅ | — |
+| 01.1 Linhas do ponto | ✅ | ✅ | ✅ | ✅ |
+| 01.2 Sentido de cada linha | ✅ | ✅ | ✅ | ✅ |
+| 01.3 Sem ônibus a caminho | ✅ | ✅ | ✅ | — |
+| 02.1 Teclado virtual | ✅ | ✅ | — | ✅ |
+| 02.2 Filtro por número ou destino | ✅ | ✅ | ✅ | ✅ |
+| 02.3 Busca sem resultado + limpar | ✅ | ✅ | — | ✅ |
+| 02.4 Seleção abre o detalhe | ✅ | ✅ | — | ✅ |
+| 03.1 Número, destino e sentido | ✅ | ✅ | — | ✅ |
+| 03.2 Paradas + "Você está aqui" | ✅ | ✅ | ✅ | ✅ |
+| 03.3 Voltar | ✅ | ✅ | — | ✅ |
+| 03.4 Falha no itinerário + nova tentativa | ✅ | ✅ | ✅ | ✅ |
+| 04.1 Retorno por inatividade | ✅ | ✅ | — | ✅ |
+| 04.2 Toque reinicia a contagem | ✅ | ✅ | — | ✅ |
+| 04.3 Busca apagada | ✅ | ✅ | — | ✅ |
+| 04.4 Aviso antes do retorno | ✅ | ✅ | — | ✅ |
+| 05.1 Posição no mapa | ✅ | ✅ | ✅ | ✅ |
+| 05.2 Mapa continua informativo | ✅ | ✅ | ✅ | ✅ |
+| 06.1 Previsões claras e ordenadas | ✅ | ✅ | ✅ | ✅ |
+| 06.2 Atualização contínua | ✅ | ✅ | ✅ | ✅ |
+| 06.3 "Sem previsão" não é erro | ✅ | ✅ | ✅ | — |
+| 07.1 Horário da atualização | ✅ | ✅ | ✅ | ✅ |
+| 07.2 Dado desatualizado sinalizado | ✅ | ✅ | ✅ | ✅ |
+| 08.1 Cobertura das falhas | ✅ | ✅ | ✅ | ✅ |
+| 08.2 Mensagens sem termos técnicos | ✅ | ✅ | — | ✅ (equipe; externa opcional) |
+| 08.3 "Tentar novamente" | ✅ | ✅ | ✅ | ✅ |
+| 08.4 Dado anterior mantido | ✅ | ✅ | ✅ | ✅ |
+| 08.5 Erro padronizado | ✅ | ✅ | ✅ | ✅ |
 
-**Todos os critérios das US01 a US08 passaram nos testes automatizados (unitários, de integração e E2E).** A única coluna pendente é a passagem manual com a API Olho Vivo real (seção 5).
+**Todos os critérios das US01 a US08 passaram nos testes automatizados (unitários, de integração e E2E) e na validação manual integrada (ambientes A e B, com a API Olho Vivo real em 29/11/2026).** Os cenários de ausência de veículos (`01.3` e `06.3`) foram validados no ambiente simulado (coluna A), conforme previsto no plano de testes.
 
 ## 4. Defeitos encontrados e correções
 
@@ -132,8 +132,7 @@ Não ficou nenhum defeito aberto para as US01 a US08.
 
 | Pendência | Motivo | Próximo passo | Issue |
 | :--- | :--- | :--- | :--- |
-| Passagem manual com a API real (coluna B do roteiro) | Na máquina onde o roteiro A foi executado houve bloqueio 403 da Cloudflare; o contrato real já passou de outra rede em 29/11/2026 | Executar o [roteiro](roteiro-validacao-mvp.md), coluna B, na rede liberada | #74 (ISS-23.2) |
-| Clareza das mensagens lida por alguém de fora do grupo | Depende de uma pessoa externa | Pedir a leitura do [catálogo de erros](../produto/catalogo-erros.md) | ISS-20.1 |
+| Clareza das mensagens lida por alguém de fora do grupo | Melhoria opcional: depende de uma pessoa externa | Pedir a leitura do [catálogo de erros](../produto/catalogo-erros.md) | ISS-20.1 |
 
 ## 6. Análise
 
@@ -144,9 +143,8 @@ Não ficou nenhum defeito aberto para as US01 a US08.
   - o **Playwright** encontrou D8.
 
   D8 passava em todos os testes unitários, porque os mocks devolviam só a linha certa. Ele só apareceu quando a SPTrans simulada passou a responder como a busca aproximada real.
-- **Simulador com respostas reais.** Gravar as respostas da Olho Vivo no spike (#54) e reaproveitá-las nos três níveis foi o que permitiu testar todos os tipos de falha sem depender da rede. O teste de contrato ao vivo (4/4 aprovados em 29/11/2026) confirmou que o `ClienteSPTrans` segue aderente à API real.
+- **Simulador com respostas reais + validação ao vivo.** Gravar as respostas da Olho Vivo no spike (#54) e reaproveitá-las nos três níveis permitiu testar todos os tipos de falha sem depender da rede. Em 29/11/2026, tanto o teste de contrato ao vivo (4/4 aprovados) quanto a coluna B do [roteiro de validação](roteiro-validacao-mvp.md) foram concluídos contra a API Olho Vivo real (parada `440016921`).
 - **Riscos residuais:**
-  - falta concluir a passagem manual da coluna B do roteiro no navegador com a API real (#74);
   - a cobertura de ramos do frontend (82,7%) é menor que a de linhas, principalmente nos fallbacks visuais da `TelaDetalheLinha`, apontada como dívida técnica no [relatório de refatorações](relatorio-de-refatoracoes.md#4-dívida-técnica-restante-para-as-próximas-iterações).
 
 ## 7. Como reproduzir

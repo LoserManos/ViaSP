@@ -61,14 +61,14 @@ cd frontend && npm run test:cobertura && npm run test:e2e
 
 ## Pendências conhecidas
 
-- **Passagem manual com a API real (coluna B do roteiro).** O teste de contrato (`pytest -m integration`) passou com 4/4 em 29/11/2026 a partir de rede liberada pela Cloudflare; falta concluir a coluna B de [roteiro-validacao-mvp.md](../qualidade/roteiro-validacao-mvp.md) ([relatório de testes, seção 5](../qualidade/relatorio-de-testes.md#5-pendências)).
+- Todas as entregas e validações do MVP (incluindo o teste de contrato 4/4 e a coluna B do [roteiro de validação](../qualidade/roteiro-validacao-mvp.md) contra a API Olho Vivo real) foram concluídas em 29/11/2026. Resta apenas a revisão opcional do [catálogo de erros](../produto/catalogo-erros.md) por alguém de fora do grupo (ISS-20.1).
 - A dívida técnica e os riscos estão listados no [relatório de refatorações](../qualidade/relatorio-de-refatoracoes.md#4-dívida-técnica-restante-para-as-próximas-iterações) e no [plano de manutenção](../produto/manutencao-e-evolucao.md#5-riscos-conhecidos).
 
 ## Checklist da Entrega 3
 
 - [x] Arquitetura de software completa e documentada.
 - [x] Solução implementada e testada.
-- [x] Integração efetiva com a API de dados abertos escolhida (implementada, testada com respostas reais e validada ao vivo com 4/4 testes de contrato em 29/11/2026).
+- [x] Integração efetiva com a API de dados abertos escolhida (implementada, testada com respostas reais e validada ao vivo em 29/11/2026: 4/4 testes de contrato e roteiro completo do MVP).
 - [x] Plano de testes das funcionalidades desenvolvidas.
 - [x] Relatório dos testes realizados (unitários, de integração e de aceitação).
 - [x] Relatório das refatorações realizadas.

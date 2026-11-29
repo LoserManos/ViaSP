@@ -20,13 +20,13 @@
 | #72 ISS-21 | Retorno por inatividade (PR #107) | Fechada em 28/11 |
 | #73 ISS-22 | Modo quiosque e execução no totem (PR #109) | Fechada em 29/11 |
 | #77 ISS-30 | Testes do frontend com cobertura no CI (PR #111) | Fechada em 29/11 |
-| #75 ISS-28 | Plano de testes (PR #108) | Plano mergeado; a issue fecha com a #74, como ela própria prevê |
-| #76 ISS-29 | Testes do backend com cobertura no CI (PR #110) | Concluída (contrato real 4/4 aprovado em 29/11) |
-| #74 ISS-23 | Integração ponta a ponta do MVP (PR #114) | Mergeado; só falta a coluna B do roteiro com a API real |
+| #75 ISS-28 | Plano de testes (PR #108) | Concluída em 29/11 (fechada junto com a #74) |
+| #76 ISS-29 | Testes do backend com cobertura no CI (PR #110) | Concluída em 29/11 (contrato real 4/4 aprovado) |
+| #74 ISS-23 | Integração ponta a ponta do MVP (PR #114) | Concluída em 29/11 (colunas A e B validadas) |
 | #78 ISS-31 | Testes de aceitação com Playwright (PR #122) | Fechada em 29/11 |
 
-**O que funcionou:** a validação com a pilha completa e a SPTrans simulada encontrou defeitos críticos que os testes unitários não pegavam, como o local inventado na tela inicial e o "Você está aqui" por nome fixo. Todos foram corrigidos com testes de regressão.
+**O que funcionou:** a validação com a pilha completa (simulada e contra a API Olho Vivo real) encontrou defeitos críticos que os testes unitários não pegavam, como o local inventado na tela inicial e o "Você está aqui" por nome fixo. Todos foram corrigidos com testes de regressão.
 
-**O que não funcionou:** a sprint estourou o prazo em cerca de três semanas, porque o grupo acumulou as tarefas de qualidade para o fim. A API real passou a responder 403 da Cloudflare a partir da máquina de desenvolvimento, o que bloqueou a validação ao vivo.
+**O que não funcionou:** a sprint estourou o prazo em cerca de três semanas, porque o grupo acumulou as tarefas de qualidade para o fim. A API real respondeu 403 da Cloudflare a partir de uma das máquinas de desenvolvimento, exigindo validar o contrato e a coluna B de outra rede.
 
 **Ação para a próxima iteração:** escrever os testes de cada funcionalidade no mesmo PR e rodar o teste de contrato com a API real periodicamente, de uma rede liberada.
