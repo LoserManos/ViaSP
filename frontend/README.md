@@ -1,16 +1,26 @@
-# React + Vite
+# Frontend — ViaSP
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Interface do totem em **React 19 + Vite**. Arquitetura e estrutura de pastas: [docs/produto/arquitetura.md](../docs/produto/arquitetura.md#4-frontend).
 
-Currently, two official plugins are available:
+## Rodando
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm ci
+npm run dev                         # http://localhost:5173 (encaminha /api para o backend em :8000)
+VITE_USAR_MOCKS=true npm run dev    # sem backend, com dados de exemplo
+npm run build                       # build de produção em dist/ (servido pelo backend no totem)
+```
 
-## React Compiler
+Variáveis de ambiente (aplicadas no build) em `.env.example`: `VITE_API_URL`, `VITE_USAR_MOCKS`, `VITE_API_TIMEOUT_MS`, `VITE_INATIVIDADE_SEGUNDOS`. A descrição de cada uma está na [instalação](../docs/produto/instalacao.md#42-frontend-frontendenv-aplicadas-no-build).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Testes e qualidade
 
-## Expanding the Oxlint configuration
+```bash
+npm run lint && npm run format:check
+npm test                            # Vitest (componentes, hooks, serviços e telas)
+npm run test:cobertura              # com cobertura e as metas do plano de testes
+npx playwright install chromium     # uma vez
+PYTHON=../backend/.venv/bin/python npm run test:e2e   # aceitação ponta a ponta (US01 a US08)
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Os testes de aceitação sobem sozinhos a SPTrans simulada e o backend servindo o build. Veja o [plano de testes](../docs/qualidade/plano-de-testes.md).

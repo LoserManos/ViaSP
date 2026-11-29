@@ -8,6 +8,7 @@ Documentação principal:
 - [Enunciado original em DOCX](docs/enunciado/enunciado-trabalho.docx)
 - [Entrega 1: definição do problema, API e planejamento inicial](docs/entregas/entrega-1.md)
 - [Entrega 2: especificação de requisitos e prototipação](docs/entregas/entrega-2.md)
+- [**Entrega 3: implementação e testes**](docs/entregas/entrega-3.md)
 - [Proposta resumida do projeto](docs/produto/projeto.md)
 - [Backlog inicial de funcionalidades](docs/produto/backlog.md)
 - [Histórias de Usuário (User Stories)](docs/produto/user-stories/README.md)
@@ -27,4 +28,29 @@ Documentação principal:
 - [Relatório de refatorações](docs/qualidade/relatorio-de-refatoracoes.md)
 - [Instalação e execução no totem (modo quiosque)](docs/produto/instalacao.md)
 
-O produto mínimo viável exibirá as linhas atendidas por um ponto previamente configurado, seus sentidos e as previsões de chegada usando a API do Olho Vivo da SPTrans. Recursos adicionais de acessibilidade serão implementados se houver tempo após o funcionamento do fluxo principal. O planejamento de rotas multimodais e o reconhecimento de fala ficam fora do primeiro incremento.
+## O que o totem faz (MVP, Entrega 3)
+
+O totem mostra as linhas que passam no ponto configurado e seus sentidos, permite buscar uma linha pelo teclado virtual, exibe o itinerário com "Você está aqui", as previsões de chegada em tempo real da API Olho Vivo (SPTrans) com o horário da última atualização, o mapa do ponto e mensagens claras com "Tentar novamente" quando algo falha. Depois de um tempo sem uso, ele volta sozinho à tela inicial. As US09 a US15 (acessibilidade avançada, voz e rotas) estão no [plano de evolução](docs/produto/manutencao-e-evolucao.md).
+
+## Como rodar
+
+**Pré-requisitos:** Python 3.12+, Node.js 20+ e um token da [API Olho Vivo](https://www.sptrans.com.br/desenvolvedores/).
+
+```bash
+# Backend (terminal 1)
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+cp .env.example .env               # preencha SPTRANS_TOKEN e PARADA_CODIGO
+python -m app --dev                # API em http://localhost:8000 (docs em /docs)
+
+# Frontend (terminal 2)
+cd frontend
+npm ci
+npm run dev                        # totem em http://localhost:5173
+```
+
+- **Sem token ou sem backend:** `VITE_USAR_MOCKS=true npm run dev` usa dados de exemplo.
+- **No totem (produção, um comando):** `infra/totem/iniciar.sh --quiosque`. Veja a [instalação](docs/produto/instalacao.md).
+- **Testes:** `cd backend && pytest --cov` · `cd frontend && npm run test:cobertura` · `cd frontend && npm run test:e2e` (aceitação com Playwright). Veja o [plano de testes](docs/qualidade/plano-de-testes.md).
+- **Onde mexer no código:** veja a [arquitetura, seção 7](docs/produto/arquitetura.md#7-como-rodar-e-onde-mexer).
