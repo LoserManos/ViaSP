@@ -570,6 +570,25 @@ describe('TelaInicio: lista completa, busca por voz e limpeza (ISS-30.2)', () =>
     ).toBeInTheDocument()
   })
 
+  it('não inventa a localização quando a parada vem sem endereço ou o totem não carrega (ISS-23.3)', async () => {
+    vi.mocked(obterTotem).mockResolvedValue({
+      identificador: 'totem-teste',
+      parada: { codigo: 440016921, nome: 'Parada 440016921', endereco: '' },
+    })
+    const { unmount } = render(<TelaInicio aoSelecionarLinha={() => {}} />)
+
+    expect(await screen.findByText('Parada 440016921')).toBeInTheDocument()
+    expect(screen.queryByText(/parada masp/i)).not.toBeInTheDocument()
+    unmount()
+
+    vi.mocked(obterTotem).mockRejectedValue(new TypeError('Failed to fetch'))
+    render(<TelaInicio aoSelecionarLinha={() => {}} />)
+
+    expect(await screen.findByText('Ponto de ônibus')).toBeInTheDocument()
+    expect(screen.queryByText(/av\. paulista, 1578/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/parada masp/i)).not.toBeInTheDocument()
+  })
+
   it('o banner do mapa também abre pelo teclado', () => {
     const aoAbrirMapa = vi.fn()
     render(

@@ -12,11 +12,9 @@ import {
   extrairErroDePrevisao,
   normalizarErro,
 } from '../servicos/erro'
-import { mockLinhas } from '../mocks/dadosMock'
 import './TelaDetalheLinha.css'
 
 const MIN_PER_STOP = 2.5
-const HERE = 'Parada MASP'
 
 const busRoutes = {
   '106A-10': { color: '#e5223a' },
@@ -65,7 +63,6 @@ export function TelaDetalheLinha({
 
   // Localiza dados complementares da linha caso receba apenas o código string
   const linhaAtiva = linha ||
-    mockLinhas.find((l) => l.numero === code) ||
     linhasConhecidas[code] || {
       codigo: 1001,
       numero: code,
@@ -298,7 +295,7 @@ export function TelaDetalheLinha({
   const hours = linhaAtiva.horario_funcionamento || '4h40 – 0h30'
   const headway = linhaAtiva.intervalo_medio || 12
 
-  const totemParadaNome = totemParada?.nome || HERE
+  const totemParadaNome = totemParada?.nome || ''
   const totemCodigo = totemParada?.codigo
 
   // Converte a lista de paradas da API para o formato visual esperado pelo diagrama
@@ -380,9 +377,7 @@ export function TelaDetalheLinha({
         s.name.toLowerCase() === totemParadaNome.toLowerCase()) ||
       (totemParadaNome &&
         s.name &&
-        s.name.toLowerCase().includes(totemParadaNome.toLowerCase())) ||
-      s.name === HERE ||
-      s.name?.toLowerCase().includes('masp')
+        s.name.toLowerCase().includes(totemParadaNome.toLowerCase()))
   )
 
   if (hereIdx === -1 && totemParadaNome) {

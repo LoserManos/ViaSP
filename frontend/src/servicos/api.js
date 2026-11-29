@@ -1,10 +1,4 @@
 import {
-  mockTotem,
-  mockLinhas,
-  mockParadasPorLinha,
-  mockPrevisoes,
-} from '../mocks/dadosMock'
-import {
   CODIGOS_ERRO,
   ErroViaSP,
   criarErroCatalogo,
@@ -15,6 +9,10 @@ const BASE_URL = import.meta.env?.VITE_API_URL || '/api'
 const TIMEOUT_PADRAO_MS = Number(import.meta.env?.VITE_API_TIMEOUT_MS) || 30000
 const CABECALHO_DESATUALIZADO = 'X-Dados-Desatualizados'
 
+const MOCKS_PERMITIDOS =
+  import.meta.env?.MODE !== 'production' ||
+  import.meta.env?.VITE_USAR_MOCKS === 'true'
+
 let usarMocksForcado = import.meta.env?.VITE_USAR_MOCKS === 'true'
 let timeoutRequisicaoMs = TIMEOUT_PADRAO_MS
 
@@ -23,7 +21,7 @@ let timeoutRequisicaoMs = TIMEOUT_PADRAO_MS
  * @param {boolean} usarMocks
  */
 export function definirModoMock(usarMocks) {
-  usarMocksForcado = Boolean(usarMocks)
+  usarMocksForcado = MOCKS_PERMITIDOS && Boolean(usarMocks)
 }
 
 /**
@@ -105,14 +103,15 @@ async function fetchComTimeout(url, opcoes = {}) {
  *
  * @template T
  * @param {string} endpoint - Caminho relativo sob /api
- * @param {() => T} obterMock - Função que devolve os dados mockados quando o modo mock está habilitado
+ * @param {(mocks: typeof import('../mocks/dadosMock')) => T} obterMock - Monta a resposta a partir
+ *   dos dados mockados, carregados sob demanda só quando o modo mock está habilitado (ISS-23.1)
  * @returns {Promise<T>}
  */
 async function requisitar(endpoint, obterMock) {
-  if (usarMocksForcado) {
+  if (MOCKS_PERMITIDOS && usarMocksForcado) {
     // Simula uma pequena latência realista de rede (50ms)
     await new Promise((resolve) => setTimeout(resolve, 50))
-    return obterMock()
+    return obterMock(await import('../mocks/dadosMock'))
   }
 
   try {
@@ -145,22 +144,22 @@ async function requisitar(endpoint, obterMock) {
 
 /**
  * Obtém os dados de identificação do totem e da parada onde está instalado.
- * @returns {Promise<typeof mockTotem>}
+ * @returns {Promise<{identificador: string, parada: object}>}
  */
 export async function obterTotem() {
-  return requisitar('/totem', () => mockTotem)
+  return requisitar('/totem', ({ mockTotem }) => mockTotem)
 }
 
 /**
  * Lista as linhas que atendem a parada, com suporte a filtro opcional por termo.
  *
  * @param {string} [termo=''] - Número ou nome da linha para filtragem.
- * @returns {Promise<Array<typeof mockLinhas[0]>>}
+ * @returns {Promise<Array<object>>}
  */
 export async function listarLinhas(termo = '') {
   const query = termo.trim() ? `?termo=${encodeURIComponent(termo.trim())}` : ''
 
-  return requisitar(`/linhas${query}`, () => {
+  return requisitar(`/linhas${query}`, ({ mockLinhas }) => {
     if (!termo.trim()) return mockLinhas
     const busca = termo.toLowerCase().trim()
     return mockLinhas.filter(
@@ -176,7 +175,7 @@ export async function listarLinhas(termo = '') {
  * Consulta a lista ordenada de paradas principais atendidas por uma linha (US03).
  *
  * @param {number} codigoLinha
- * @returns {Promise<Array<typeof mockParadasPorLinha[1001][0]>>}
+ * @returns {Promise<Array<object>>}
  */
 export async function listarParadasDaLinha(codigoLinha, params = {}) {
   const query = new URLSearchParams()
@@ -185,50 +184,56 @@ export async function listarParadasDaLinha(codigoLinha, params = {}) {
   if (params.destino) query.set('destino', params.destino)
   const qs = query.toString() ? `?${query.toString()}` : ''
 
-  return requisitar(`/linhas/${codigoLinha}/paradas${qs}`, () => {
-    if (mockParadasPorLinha[codigoLinha]) {
-      return mockParadasPorLinha[codigoLinha]
+  return requisitar(
+    `/linhas/${codigoLinha}/paradas${qs}`,
+    ({ mockParadasPorLinha, mockLinhas, mockTotem }) => {
+      if (mockParadasPorLinha[codigoLinha]) {
+        return mockParadasPorLinha[codigoLinha]
+      }
+      const linha = mockLinhas.find((l) => l.codigo === codigoLinha)
+      if (linha) {
+        return [
+          { codigo: 9001, nome: linha.origem, access: true },
+          { codigo: 9002, nome: 'Av. Central, 500', access: true },
+          mockTotem.parada,
+          { codigo: 9003, nome: 'Av. Principal, 1000', access: true },
+          { codigo: 9004, nome: linha.destino, access: true },
+        ]
+      }
+      return [mockTotem.parada]
     }
-    const linha = mockLinhas.find((l) => l.codigo === codigoLinha)
-    if (linha) {
-      return [
-        { codigo: 9001, nome: linha.origem, access: true },
-        { codigo: 9002, nome: 'Av. Central, 500', access: true },
-        mockTotem.parada,
-        { codigo: 9003, nome: 'Av. Principal, 1000', access: true },
-        { codigo: 9004, nome: linha.destino, access: true },
-      ]
-    }
-    return [mockTotem.parada]
-  })
+  )
 }
 
 /**
  * Consulta a previsão de chegada dos próximos veículos para uma linha (US06/US07).
  *
  * @param {number} codigoLinha
- * @returns {Promise<typeof mockPrevisoes[1001]>}
+ * @returns {Promise<object>}
  */
 export async function obterPrevisoes(codigoLinha) {
-  return requisitar(`/previsoes?codigo_linha=${codigoLinha}`, () => {
-    const previsao = mockPrevisoes[codigoLinha]
-    if (previsao) return previsao
+  return requisitar(
+    `/previsoes?codigo_linha=${codigoLinha}`,
+    ({ mockPrevisoes, mockLinhas, mockTotem }) => {
+      const previsao = mockPrevisoes[codigoLinha]
+      if (previsao) return previsao
 
-    // Mock dinâmico para linhas que não têm fixture específica
-    const linha =
-      mockLinhas.find((l) => l.codigo === codigoLinha) || mockLinhas[0]
-    return {
-      parada: mockTotem.parada,
-      linha,
-      horario_consulta: new Date().toISOString(),
-      horario_referencia: '19:50',
-      estado: 'sucesso',
-      previsoes: [
-        { horario_previsto: '19:58', veiculo: { prefixo: '10999' } },
-        { horario_previsto: '20:15', veiculo: { prefixo: '10888' } },
-      ],
+      // Mock dinâmico para linhas que não têm fixture específica
+      const linha =
+        mockLinhas.find((l) => l.codigo === codigoLinha) || mockLinhas[0]
+      return {
+        parada: mockTotem.parada,
+        linha,
+        horario_consulta: new Date().toISOString(),
+        horario_referencia: '19:50',
+        estado: 'sucesso',
+        previsoes: [
+          { horario_previsto: '19:58', veiculo: { prefixo: '10999' } },
+          { horario_previsto: '20:15', veiculo: { prefixo: '10888' } },
+        ],
+      }
     }
-  })
+  )
 }
 
 /**
@@ -341,7 +346,7 @@ async function requisitarDev(endpoint, opcoes = {}) {
  *
  * @param {{latMin: number, latMax: number, lonMin: number, lonMax: number}} area
  * @param {number} [limite=500]
- * @returns {Promise<{paradas: Array<typeof mockTotem.parada>, truncado: boolean}>}
+ * @returns {Promise<{paradas: Array<object>, truncado: boolean}>}
  */
 export async function listarParadasNaArea(
   { latMin, latMax, lonMin, lonMax },
@@ -361,7 +366,7 @@ export async function listarParadasNaArea(
  * Troca a parada do totem (modo dev). Vale até o backend reiniciar.
  *
  * @param {number} codigo - Código da parada no GTFS / SPTrans.
- * @returns {Promise<typeof mockTotem>}
+ * @returns {Promise<{identificador: string, parada: object}>}
  */
 export async function escolherParada(codigo) {
   return requisitarDev('/parada', {

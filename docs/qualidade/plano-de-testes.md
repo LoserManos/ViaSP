@@ -208,7 +208,7 @@ Legenda: ✅ teste existente na `main` · 🔲 planejado (issue indicada) · **M
 | Testes de inatividade ainda não estão na `main` | Mergear o PR #107 | ISS-21 (#72) |
 | Não há testes no navegador | Configurar o Playwright com backend de teste e escrever um cenário por critério, com o ID da US no nome | ISS-31 (#78) |
 | `backend/tests/teste_servico_consulta.py` duplica o prefixo de `test_servico_consulta.py` | Unificar os arquivos na varredura de refatoração | ISS-33 (#80) |
-| Roteiro manual ainda não executado | Executar uma linha por critério da seção 8 e anexar à issue | ISS-23.2 (#74) |
+| Roteiro manual: o ambiente completo com a SPTrans simulada foi validado em 29/11/2026; falta a coluna com a API real | Executar a coluna B de [`roteiro-validacao-mvp.md`](roteiro-validacao-mvp.md) | ISS-23.2 (#74) |
 
 ---
 

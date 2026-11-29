@@ -388,11 +388,13 @@ export function TelaInicio({
               <span>VOCÊ ESTÁ EM</span>
             </div>
             <TextoGrande as="h2" variante="titulo">
-              {totem?.parada?.nome || 'Av. Paulista, 1578'}
+              {totem?.parada?.nome || 'Ponto de ônibus'}
             </TextoGrande>
-            <TextoGrande variante="corpo" cor="secundario">
-              {totem?.parada?.endereco || 'Parada MASP — Sentido Consolação'}
-            </TextoGrande>
+            {totem?.parada?.endereco && (
+              <TextoGrande variante="corpo" cor="secundario">
+                {totem.parada.endereco}
+              </TextoGrande>
+            )}
           </div>
 
           <div className="viasp-tela-inicio__ponto-status">
