@@ -15,6 +15,7 @@ Documentação principal:
 - [Definição de tecnologias](docs/produto/tecnologias.md)
 - [Arquitetura (como construída), componentes e implantação](docs/produto/arquitetura.md)
 - [Decisões de arquitetura (ADRs)](docs/produto/decisoes/README.md)
+- [Plano de manutenção e evolução](docs/produto/manutencao-e-evolucao.md)
 - [Mapa de empatia do passageiro](docs/produto/mapa-de-empatia/mapa-transeunte.md)
 - [Mapa de empatia do passageiro com deficiência visual](docs/produto/mapa-de-empatia/mapa-transeunte-deficiente-visual.md)
 - [Mapa de empatia da passageira idosa](docs/produto/mapa-de-empatia/mapa-transeunte-idoso.md)

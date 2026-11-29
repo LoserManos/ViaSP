@@ -190,6 +190,7 @@ As classes e suas relações estão no [diagrama de classes](diagrama-de-classes
 - [Contrato da API REST](api.md)
 - [Catálogo de mensagens de erro](catalogo-erros.md)
 - [Definição de tecnologias](tecnologias.md)
+- [Plano de manutenção e evolução](manutencao-e-evolucao.md)
 
 ## 7. Como rodar e onde mexer
 
