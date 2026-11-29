@@ -647,6 +647,35 @@ async def test_buscar_linhas_hibrido_gtfs_com_previsao_e_sem_previsao():
     assert resultado[1].codigo == 2607
 
 
+@pytest.mark.asyncio
+async def test_linha_do_gtfs_so_aceita_candidata_com_o_mesmo_numero():
+    """#120: a busca aproximada da Olho Vivo traz a 8000-1 junto com a 8000-10."""
+    linhas_gtfs = [
+        {"numero": "8000-10", "sentido": 1, "destino": "Term. Lapa"},
+        {"numero": "702C-10", "sentido": 1, "destino": "Metrô Belém"},
+    ]
+    cliente_fake = FakeClienteSPTrans([])
+    cliente_fake.buscar_linhas = AsyncMock(
+        return_value=[
+            Linha(codigo=2506, numero="8000-1", sentido=1, destino="PÇA. RAMOS DE AZEVEDO"),
+            Linha(codigo=35274, numero="8000-1", sentido=2, destino="TERM. LAPA"),
+            Linha(codigo=1273, numero="8000-10", sentido=1, destino="PÇA. RAMOS DE AZEVEDO"),
+            Linha(codigo=34041, numero="8000-10", sentido=2, destino="TERM. LAPA"),
+        ]
+    )
+    servico = ServicoConsulta(cliente_fake, repositorio_paradas=FakeRepositorioParadas(linhas_gtfs))  # type: ignore
+
+    resultado = await servico.buscar_linhas(Parada(codigo=440016921))
+
+    por_numero = {linha.numero: linha for linha in resultado}
+    assert set(por_numero) == {"8000-10", "702C-10"}
+    # A 8000-10 é resolvida com o código dela, não com o da 8000-1
+    assert por_numero["8000-10"].codigo == 1273
+    # Sem candidata com o mesmo número, a linha do GTFS continua na lista, sem código
+    assert por_numero["702C-10"].codigo == 0
+    assert por_numero["702C-10"].destino == "Metrô Belém"
+
+
 # ==========================================
 # ISS-12.2: Medição de Latência da SPTrans
 # ==========================================
