@@ -294,6 +294,16 @@
   max-width: 720px;
 }
 
+.line-aviso-posicao {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: var(--raio-borda-md, 14px);
+  background-color: var(--cor-alerta-fundo, #fef3c7);
+  color: var(--cor-alerta-texto, #92400e);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
 .line-stops {
   margin: 0;
   padding: 0;

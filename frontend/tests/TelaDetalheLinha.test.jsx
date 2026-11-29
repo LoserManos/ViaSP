@@ -604,4 +604,28 @@ describe('TelaDetalheLinha (ISS-17 / US06 / US07)', () => {
     expect(marcador.closest('li')).toHaveTextContent('Av. Paulista, 2027')
     expect(marcador.closest('li')).not.toHaveTextContent('Parada MASP')
   })
+
+  it('não marca "Você está aqui" nem estima horários por parada quando o totem não está no itinerário (#113)', async () => {
+    vi.spyOn(api, 'obterTotem').mockResolvedValue({
+      identificador: 'TOTEM-01',
+      parada: { codigo: 440016921, nome: 'Av. Paulista, 2027' },
+    })
+    vi.spyOn(api, 'listarParadasDaLinha').mockResolvedValue([
+      { codigo: 101, nome: 'Terminal Origem Real' },
+      { codigo: 102, nome: 'Av. Rebouças, 100' },
+      { codigo: 104, nome: 'Terminal Destino Real' },
+    ])
+    vi.spyOn(api, 'obterPrevisoes').mockResolvedValue(previsoesExemplo)
+
+    render(<TelaDetalheLinha linha={linhaExemplo} aoVoltar={vi.fn()} />)
+
+    expect(
+      await screen.findByText(/este ponto não aparece no itinerário/i)
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Você está aqui')).not.toBeInTheDocument()
+    expect(screen.queryByText(/^\+\d+ min$/)).not.toBeInTheDocument()
+    expect(screen.getByText('Até o fim').nextElementSibling).toHaveTextContent(
+      '—'
+    )
+  })
 })
