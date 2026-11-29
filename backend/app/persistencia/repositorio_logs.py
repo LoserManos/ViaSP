@@ -33,11 +33,20 @@ class RepositorioLogs:
         consulta: ConsultaPrevisao,
         latencia_ms: int | None = None,
         erro: str | None = None,
+        codigo_parada: int | None = None,
     ) -> None:
-        """Grava log da consulta (chamar via BackgroundTasks)."""
-        codigo_parada = consulta.parada.codigo if consulta.parada is not None else None
+        """Grava log da consulta (chamar via BackgroundTasks).
+
+        `codigo_parada` é a parada do totem; sem ele, usa a parada da resposta.
+        Um dado desatualizado servido do cache significa que a SPTrans falhou
+        nesta consulta, então é gravado como `falha` com `desatualizado = 1` (#112).
+        """
+        if codigo_parada is None and consulta.parada is not None:
+            codigo_parada = consulta.parada.codigo
         codigo_linha = consulta.linha.codigo if consulta.linha is not None else None
         estado = consulta.estado.value if hasattr(consulta.estado, "value") else str(consulta.estado)
+        if consulta.desatualizado:
+            estado = "falha"
         latencia_final = latencia_ms if latencia_ms is not None else consulta.latencia_ms
         erro_bruto = erro if erro is not None else (consulta.mensagem_erro or None)
         erro_final = _sanitizar_erro(erro_bruto)
@@ -51,15 +60,17 @@ class RepositorioLogs:
                         codigo_parada,
                         codigo_linha,
                         estado,
+                        desatualizado,
                         latencia_ms,
                         erro
-                    ) VALUES (?, ?, ?, ?, ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         totem_id,
                         codigo_parada,
                         codigo_linha,
                         estado,
+                        int(consulta.desatualizado),
                         latencia_final,
                         erro_final,
                     ),

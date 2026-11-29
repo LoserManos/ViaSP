@@ -235,3 +235,19 @@ def test_linhas_do_ponto_filtradas_pela_busca(client):
 
     assert linhas
     assert all(linha["numero"].startswith("702C") for linha in linhas)
+
+
+def test_log_de_uso_registra_a_parada_do_totem_e_a_falha_atendida_pelo_cache(client, sptrans, relogio):
+    from app.persistencia import conectar
+
+    client.get("/api/previsoes", params={"codigo_linha": 485})
+    relogio[0] += 60
+    sptrans.falha = _falha_indisponivel
+    client.get("/api/previsoes", params={"codigo_linha": 485})
+
+    caminho_banco = client.app.state.repositorio_logs._caminho
+    with conectar(caminho_banco) as conexao:
+        logs = conexao.execute("SELECT codigo_parada, estado, desatualizado FROM log_consulta ORDER BY id").fetchall()
+
+    # A resposta da SPTrans traz outra parada (260015039); o log usa a do totem
+    assert [tuple(r) for r in logs] == [(440016921, "sucesso", 0), (440016921, "falha", 1)]
