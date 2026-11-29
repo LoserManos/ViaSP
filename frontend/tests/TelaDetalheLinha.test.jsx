@@ -545,4 +545,43 @@ describe('TelaDetalheLinha (ISS-17 / US06 / US07)', () => {
       vi.useRealTimers()
     }
   })
+
+  it('US03/US08: falha ao carregar o itinerário mostra aviso e "Tentar novamente" recarrega as paradas (ISS-30.2)', async () => {
+    vi.spyOn(api, 'obterPrevisoes').mockResolvedValue(previsoesExemplo)
+    const spyParadas = vi
+      .spyOn(api, 'listarParadasDaLinha')
+      .mockRejectedValueOnce(
+        criarErroCatalogo(CODIGOS_ERRO.SPTRANS_INDISPONIVEL)
+      )
+      .mockResolvedValueOnce([
+        { codigo: 1, nome: 'Estação Inicial Teste' },
+        { codigo: 2, nome: 'Estação Final Teste' },
+      ])
+
+    render(<TelaDetalheLinha linha={linhaExemplo} aoVoltar={vi.fn()} />)
+
+    const { titulo } = CATALOGO_ERROS[CODIGOS_ERRO.SPTRANS_INDISPONIVEL]
+    expect(await screen.findByText(titulo)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /tentar novamente/i }))
+
+    expect(await screen.findByText('Estação Inicial Teste')).toBeInTheDocument()
+    expect(screen.queryByText(titulo)).not.toBeInTheDocument()
+    expect(spyParadas).toHaveBeenCalledTimes(2)
+  })
+
+  it('US03: falha que não permite nova tentativa no itinerário não oferece o botão (ISS-30.2)', async () => {
+    vi.spyOn(api, 'obterPrevisoes').mockResolvedValue(previsoesExemplo)
+    vi.spyOn(api, 'listarParadasDaLinha').mockRejectedValue(
+      criarErroCatalogo(CODIGOS_ERRO.REQUISICAO_INVALIDA)
+    )
+
+    render(<TelaDetalheLinha linha={linhaExemplo} aoVoltar={vi.fn()} />)
+
+    const { titulo } = CATALOGO_ERROS[CODIGOS_ERRO.REQUISICAO_INVALIDA]
+    expect(await screen.findByText(titulo)).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /tentar novamente/i })
+    ).not.toBeInTheDocument()
+  })
 })

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=ViaSP - Totem em modo quiosque
+Comment=Abre o totem ViaSP em tela cheia ao iniciar a sessão
+Exec=@RAIZ@/infra/totem/abrir-quiosque.sh http://127.0.0.1:8000
+X-GNOME-Autostart-enabled=true
+NoDisplay=true

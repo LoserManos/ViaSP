@@ -17,6 +17,12 @@ python -m app --dev         # ou só `python -m app`, sem as rotas de dev
 
 Docs interativas: http://localhost:8000/docs
 
+## Rodando em produção (totem)
+
+Com o build do frontend em `../frontend/dist` (`npm run build`), o backend serve o totem completo em http://127.0.0.1:8000 e a API em `/api`. O caminho do build é configurável por `FRONTEND_DIST_CAMINHO`; sem ele, o backend sobe só com a API.
+
+Para subir tudo com um comando, instalar o serviço que volta após reinício e o navegador em modo quiosque, veja [Instalação no totem](../docs/produto/instalacao.md) e `infra/totem/`.
+
 ## Testes e Lint
 
 ```bash

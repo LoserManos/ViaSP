@@ -90,14 +90,14 @@ Nenhum dado de teste contém o token da SPTrans. Há um teste dedicado (`test_re
 
 ### 7.1 Metas de cobertura
 
-| Módulo | Meta | Medição atual (28/11/2026, após a ISS-29) |
+| Módulo | Meta | Medição atual (28/11/2026, após a ISS-29 e a ISS-30) |
 | :--- | :--- | :--- |
 | Backend — `app/dominio` | ≥ 80% | 100% |
 | Backend — `app/servicos` | ≥ 80% | 94% (`cliente_sptrans` 96%, `servico_consulta` 90%) |
 | Backend — total (`app`) | ≥ 80% (bloqueia o CI via `fail_under`) | 96% |
 | Backend — `app/persistencia/repositorio_paradas.py` | ≥ 80% | 100% (era 56%) |
-| Frontend — `src/servicos` e `src/hooks` | ≥ 80% | a medir (ISS-30) |
-| Frontend — telas e componentes | ≥ 70% | a medir (ISS-30) |
+| Frontend — `src/servicos` e `src/hooks` | ≥ 80% (bloqueia o CI via `thresholds`) | 90% (`servicos`) · 100% (`hooks`) |
+| Frontend — telas e componentes | ≥ 70% (bloqueia o CI via `thresholds`) | 94% (`telas`) · 99% (`componentes`) · total 93% |
 
 A meta é um piso, não um alvo. Cobertura sem asserções relevantes não conta. Na revisão do PR, o mais importante é que cada critério de aceitação tenha um teste (seção 8).
 
@@ -145,7 +145,7 @@ Legenda: ✅ teste existente na `main` · 🔲 planejado (issue indicada) · **M
 | 03.1 | O detalhe mostra o número da linha, o destino final e o sentido | ✅ `TelaDetalheLinha.test.jsx` › "renderiza o cabeçalho com número, destino final e sentido da linha" · 🔲 E2E `US03` · **M** |
 | 03.2 | O detalhe mostra as paradas da rota, com a parada atual destacada | ✅ `TelaDetalheLinha.test.jsx` › "carrega dinamicamente as paradas da linha…", "exibe o diagrama interativo do itinerário com indicação da parada atual", "exibe todas as paradas da linha no diagrama e localiza o totem por código" · ✅ `test_api.py::test_listar_paradas_da_linha_retorna_todas_e_enriquece_gtfs` · ✅ `test_servico_consulta.py::test_consultar_paradas_*` (amostragem, limites e fixture real) · 🔲 E2E `US03` · **M** |
 | 03.3 | Há um botão de voltar sempre acessível | ✅ `TelaDetalheLinha.test.jsx` › "exibe o botão grande de voltar e dispara aoVoltar quando clicado" · ✅ `App.test.jsx` (navegação) |
-| 03.4 | Falha ao carregar o itinerário oferece nova tentativa | ✅ coberto pela ISS-20 (`AvisoErro` em `TelaDetalheLinha`) · 🔲 teste de tela específico para o itinerário (ISS-30.2) |
+| 03.4 | Falha ao carregar o itinerário oferece nova tentativa | ✅ `TelaDetalheLinha.test.jsx` › "US03/US08: falha ao carregar o itinerário mostra aviso e \"Tentar novamente\" recarrega as paradas", "US03: falha que não permite nova tentativa no itinerário não oferece o botão" |
 
 ### US04 — Retorno automático à tela inicial por inatividade
 
@@ -204,7 +204,6 @@ Legenda: ✅ teste existente na `main` · 🔲 planejado (issue indicada) · **M
 
 | Lacuna | Ação | Issue |
 | :--- | :--- | :--- |
-| Cobertura do frontend não aparece no CI | Configurar `@vitest/coverage-v8` e publicar o relatório no PR (o backend já publica desde a ISS-29.1) | ISS-30 (#77) |
 | Teste de contrato com a API real (`tests/test_contrato_sptrans.py`) ainda sem execução bem-sucedida registrada: em 28/11/2026 a API respondeu 403 da Cloudflare a partir da máquina de desenvolvimento, mesmo sem token | Rodar `pytest -m integration -v` de outra rede, em horário de operação, e registrar o resultado | ISS-29.4 (#76) |
 | Testes de inatividade ainda não estão na `main` | Mergear o PR #107 | ISS-21 (#72) |
 | Não há testes no navegador | Configurar o Playwright com backend de teste e escrever um cenário por critério, com o ID da US no nome | ISS-31 (#78) |

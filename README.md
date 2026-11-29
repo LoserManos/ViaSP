@@ -20,5 +20,6 @@ Documentação principal:
 - [Ferramentas para gestão do projeto](docs/gestao/ferramentas-para-gestao.md)
 - [Documentação e instruções do Backend (`backend/README.md`)](backend/README.md)
 - [Plano de testes](docs/qualidade/plano-de-testes.md)
+- [Instalação e execução no totem (modo quiosque)](docs/produto/instalacao.md)
 
 O produto mínimo viável exibirá as linhas atendidas por um ponto previamente configurado, seus sentidos e as previsões de chegada usando a API do Olho Vivo da SPTrans. Recursos adicionais de acessibilidade serão implementados se houver tempo após o funcionamento do fluxo principal. O planejamento de rotas multimodais e o reconhecimento de fala ficam fora do primeiro incremento.
