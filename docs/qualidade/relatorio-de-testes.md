@@ -99,7 +99,7 @@ Legenda: ✅ passou · ☐ pendente · — não se aplica
 | 08.4 Dado anterior mantido | ✅ | ✅ | ✅ | ☐ |
 | 08.5 Erro padronizado | ✅ | ✅ | ✅ | — |
 
-**Todos os critérios das US01 a US08 passaram nos testes automatizados (unitários, de integração e E2E).** A única coluna pendente é a passagem manual com a API Olho Vivo real (seção 5).
+**Todos os critérios das US01 a US08 passaram nos testes automatizados (unitários, de integração e E2E).** A passagem manual com a API Olho Vivo real (coluna B do roteiro) foi feita em 29/11/2026, sem nenhum critério reprovado.
 
 ## 4. Defeitos encontrados e correções
 
@@ -114,15 +114,18 @@ Legenda: ✅ passou · ☐ pendente · — não se aplica
 | D7 | Dois testes de serviço **nunca rodavam** (arquivo `teste_*.py` fora do padrão do pytest) | Varredura de refatoração | Médio (falsa sensação de cobertura) | PR #119 (171 → 173 testes) | Corrigido |
 | D8 | Linha do GTFS sem previsão era trocada por outra linha da SPTrans (8000-10 virava 8000-1; 702C-10 sumia) | **Testes E2E (Playwright)** | Alto | PR #121 (#120) + teste de regressão | Corrigido |
 | D9 | Timeout do frontend (10 s) menor que o pior caso do backend: o cache desatualizado nunca chegava à tela | Revisão do PR #106 | Médio | Commit `5fd1b84` (timeout de 30 s) | Corrigido |
+| D10 | Detalhe abre no topo do itinerário: em linhas longas o "Você está aqui" e o próximo ônibus exigem rolar a tela | Coluna B do roteiro (API real) | Baixo | — | Aberto |
+| D11 | "Atualizado em : 16:38" com espaço antes dos dois-pontos no cartão do ponto | Coluna B do roteiro | Cosmético | — | Aberto |
+| D12 | Paradas do GTFS com nome genérico ("Parada 1") ou número zero | Coluna B do roteiro | Baixo | Dado da SPTrans, fora do código | Registrado |
 
-Não ficou nenhum defeito aberto para as US01 a US08.
+Os nove defeitos encontrados antes da entrega (D1 a D9) foram corrigidos. A coluna B achou três de gravidade baixa (D10 a D12), que não reprovam nenhum critério.
 
 ## 5. Pendências
 
 | Pendência | Motivo | Próximo passo | Issue |
 | :--- | :--- | :--- | :--- |
-| **Teste de contrato com a API real** (4 testes) falhou | Em 29/11/2026, a API Olho Vivo respondeu **HTTP 403 da Cloudflare** a partir da máquina de desenvolvimento, até em `/Linha/Buscar` sem token. É um bloqueio de rede, não do código nem do token | Rodar `cd backend && pytest -m integration -v` de outra rede, em horário de operação, e registrar o resultado aqui | #76 (ISS-29.4) |
-| Passagem manual com a API real (coluna B do roteiro) | Mesmo bloqueio | Executar o [roteiro](roteiro-validacao-mvp.md), coluna B, no PC | #74 (ISS-23.2) |
+| ~~Teste de contrato com a API real~~ | Na manhã de 29/11/2026, a API Olho Vivo respondeu **HTTP 403 da Cloudflare** a partir de uma das máquinas de desenvolvimento, até em `/Linha/Buscar` sem token (bloqueio de rede) | **Resolvido em 29/11/2026, de outra rede:** `pytest -m integration -v` passou nos 4 testes | #76 (ISS-29.4) |
+| ~~Passagem manual com a API real (coluna B do roteiro)~~ | Mesmo bloqueio | **Resolvido em 29/11/2026:** [roteiro](roteiro-validacao-mvp.md), coluna B, executado com a API real; dois critérios dependem de derrubar a SPTrans com o backend no ar e ficaram cobertos só pela coluna A | #74 (ISS-23.2) |
 | Clareza das mensagens lida por alguém de fora do grupo | Depende de uma pessoa externa | Pedir a leitura do [catálogo de erros](../produto/catalogo-erros.md) | ISS-20.1 |
 
 ## 6. Análise

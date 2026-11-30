@@ -61,14 +61,15 @@ cd frontend && npm run test:cobertura && npm run test:e2e
 
 ## Pendências conhecidas
 
-- **Contrato com a API real e passagem manual com dados reais.** Em 29/11/2026, a API Olho Vivo respondeu 403 da Cloudflare a partir da máquina de desenvolvimento. Falta rodar `pytest -m integration` e a coluna B do roteiro a partir de outra rede ([relatório de testes, seção 5](../qualidade/relatorio-de-testes.md#5-pendências)).
+- **Clareza das mensagens lida por alguém de fora do grupo** (ISS-20.1), conforme o [relatório de testes, seção 5](../qualidade/relatorio-de-testes.md#5-pendências).
+- O contrato com a API real (`pytest -m integration`, 4 testes) e a coluna B do [roteiro de validação](../qualidade/roteiro-validacao-mvp.md) foram executados em 29/11/2026 com a API Olho Vivo real. A pequena lista de defeitos de baixa gravidade encontrados está na seção 3 do roteiro.
 - A dívida técnica e os riscos estão listados no [relatório de refatorações](../qualidade/relatorio-de-refatoracoes.md#4-dívida-técnica-restante-para-as-próximas-iterações) e no [plano de manutenção](../produto/manutencao-e-evolucao.md#5-riscos-conhecidos).
 
 ## Checklist da Entrega 3
 
 - [x] Arquitetura de software completa e documentada.
 - [x] Solução implementada e testada.
-- [x] Integração efetiva com a API de dados abertos escolhida (implementada e testada com respostas reais; execução ao vivo do contrato pendente por bloqueio de rede).
+- [x] Integração efetiva com a API de dados abertos escolhida (implementada, testada com respostas reais gravadas e validada ao vivo com a API real em 29/11/2026).
 - [x] Plano de testes das funcionalidades desenvolvidas.
 - [x] Relatório dos testes realizados (unitários, de integração e de aceitação).
 - [x] Relatório das refatorações realizadas.
