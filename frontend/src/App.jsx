@@ -43,8 +43,6 @@ function App({
   const [versaoReset, setVersaoReset] = useState(0)
   const [inicioComInteracao, setInicioComInteracao] = useState(false)
   const modoDev = import.meta.env.DEV && !estaUsandoMocks()
-  // Totem em pé (ex.: 1080×1920) usa layout vertical e escala maior
-  const [retrato, setRetrato] = useState(false)
 
   // Escala a interface inteira conforme a resolução da tela, para que telas
   // grandes não fiquem com tudo pequeno. Referência: 1440×900 deitado e
@@ -63,7 +61,6 @@ function App({
         '--ui-escala',
         escala.toFixed(3)
       )
-      setRetrato(emPe)
     }
     atualizar()
     window.addEventListener('resize', atualizar)
@@ -123,6 +120,10 @@ function App({
     aoExpirar: voltarPorInatividade,
   })
 
+  const naInicio = navegacao.tela === 'inicio'
+  const nomeParadaCompleto =
+    parada && [parada.nome, parada.endereco].filter(Boolean).join(' — ')
+
   const trocarParada = (totem) => {
     setParada(totem.parada)
     setVersaoParada((versao) => versao + 1)
@@ -133,19 +134,14 @@ function App({
   return (
     <>
       <div className="viasp-app">
-        {/* Cabeçalho fixo do totem */}
-        <CabecalhoTotem
-          nomeParada={
-            parada && [parada.nome, parada.endereco].filter(Boolean).join(' — ')
-          }
-        />
+        {/* Cabeçalho fixo do totem; na tela inicial, logo e ponto ficam no rodapé */}
+        {!naInicio && <CabecalhoTotem nomeParada={nomeParadaCompleto} />}
 
         {/* Conteúdo dinâmico renderizado de acordo com o estado ativo */}
         <main className="viasp-app__conteudo">
           {navegacao.tela === 'inicio' && (
             <TelaInicio
               key={`${versaoParada}-${versaoReset}`}
-              retrato={retrato}
               aoAlterarInteracao={setInicioComInteracao}
               aoSelecionarLinha={irParaDetalhe}
               aoAbrirMapa={() => irParaMapa('inicio')}
@@ -173,8 +169,8 @@ function App({
           )}
         </main>
 
-        {/* Rodapé fixo com horário e dados em tempo real SPTrans */}
-        <RodapeTotem />
+        {/* Rodapé fixo: na tela inicial mostra logo, ponto e horário */}
+        <RodapeTotem comMarca={naInicio} nomeParada={nomeParadaCompleto} />
       </div>
 
       {inatividade.emAviso && (

@@ -12,18 +12,10 @@ import {
   extrairErroDePrevisao,
   normalizarErro,
 } from '../servicos/erro'
+import { coresDaLinha } from '../servicos/coresLinha'
 import './TelaDetalheLinha.css'
 
 const MIN_PER_STOP = 2.5
-
-const busRoutes = {
-  '106A-10': { color: '#e5223a' },
-  '8012-10': { color: '#e5223a' },
-  '875A-10': { color: '#2563eb' },
-  '175P-10': { color: '#059669' },
-  '917H-10': { color: '#d97706' },
-  '775P-10': { color: '#2563eb' },
-}
 
 const clockIn = (min) => {
   if (min === null || min === undefined || isNaN(min)) return ''
@@ -302,12 +294,9 @@ export function TelaDetalheLinha({
   const stops = stopsBase
   const towards = to
 
-  // Cor da linha: busca nas rotas conhecidas, na badge da linha ou default escuro
-  const color =
-    busRoutes[code]?.color ??
-    (linhaAtiva?.corBadge
-      ? `var(--cor-linha-${linhaAtiva.corBadge})`
-      : '#e5223a')
+  // Cor da linha: a da área da SPTrans (1º dígito do número), igual à da lista
+  const coresLinha = coresDaLinha(code)
+  const color = coresLinha.fundo
 
   // Processa as previsões reais vindas da SPTrans com contagem regressiva local (ISS-18.3)
   const minutosDecorridos = Math.max(
@@ -384,7 +373,7 @@ export function TelaDetalheLinha({
     <section
       className="map-section line-screen"
       aria-labelledby="line-title"
-      style={{ '--line-color': color }}
+      style={{ '--line-color': color, '--line-text': coresLinha.texto }}
     >
       <div className="section-header line-header">
         <button

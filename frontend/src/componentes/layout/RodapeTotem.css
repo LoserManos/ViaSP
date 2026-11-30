@@ -12,7 +12,7 @@
   user-select: none;
 }
 
-.viasp-rodape-totem__esquerda {
+.viasp-rodape-totem__relogio {
   display: flex;
   align-items: center;
   gap: var(--espacamento-xs);
@@ -66,8 +66,26 @@
   letter-spacing: 0.5px;
 }
 
+/* Tela inicial: logo, endereço do ponto e relógio na base */
+.viasp-rodape-totem--marca {
+  gap: var(--espacamento-md);
+  min-height: 64px;
+}
+
+.viasp-rodape-totem__ponto {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.85rem;
+  line-height: 1.3;
+  color: var(--cor-texto-secundario);
+}
+
+.viasp-rodape-totem--marca .viasp-rodape-totem__relogio {
+  flex-shrink: 0;
+}
+
 @media (max-width: 520px) {
-  .viasp-rodape-totem {
+  .viasp-rodape-totem:not(.viasp-rodape-totem--marca) {
     flex-direction: column;
     gap: var(--espacamento-xs);
     padding: 10px var(--espacamento-sm);

@@ -3,6 +3,7 @@ import { Botao, Cartao, TextoGrande } from '../componentes/base'
 import { Icone } from '../componentes/comuns/Icone'
 import { AvisoErro } from '../componentes/feedback/AvisoErro'
 import { ItemLinha } from '../componentes/totem/ItemLinha'
+import { ListaCiclica } from '../componentes/totem/ListaCiclica'
 import { TecladoVirtual } from '../componentes/totem/TecladoVirtual'
 import { useDebounce } from '../hooks/useDebounce'
 import {
@@ -21,15 +22,16 @@ import './TelaInicio.css'
  * @param {object} props
  * @param {(linha: object) => void} props.aoSelecionarLinha - Disparado ao selecionar uma linha.
  * @param {() => void} [props.aoAbrirMapa] - Ação para abrir mapa dos arredores.
- * @param {boolean} [props.retrato=false] - Totem em pé: mostra mais linhas de início.
+ * @param {number} [props.voltarListaAoInicioMs=10000] - Lista girada e parada por esse
+ *   tempo volta sozinha para a primeira linha.
  * @param {(houveInteracao: boolean) => void} [props.aoAlterarInteracao] - Informa se há
- *   busca digitada, teclado aberto ou lista expandida a limpar por inatividade (ISS-21).
+ *   busca digitada, teclado aberto ou lista girada a limpar por inatividade (ISS-21).
  */
 export function TelaInicio({
   aoSelecionarLinha,
   aoAbrirMapa,
   aoAlterarInteracao,
-  retrato = false,
+  voltarListaAoInicioMs = 10000,
   intervaloPollingMs = 30000,
 }) {
   const [totem, setTotem] = useState(null)
@@ -44,10 +46,11 @@ export function TelaInicio({
   const [dadosDesatualizados, setDadosDesatualizados] = useState(false)
   const [ouvindoVoz, setOuvindoVoz] = useState(false)
   const [mensagemVoz, setMensagemVoz] = useState('')
-  const [mostrarTodas, setMostrarTodas] = useState(false)
+  const [inicioLista, setInicioLista] = useState(0)
   const [horarioAtualizacao, setHorarioAtualizacao] = useState('')
-  const limiteLinhas = retrato ? 6 : 5
-  const houveInteracao = termoBusca !== '' || tecladoAberto || mostrarTodas
+  // A tela inicial mostra sempre 6 linhas; o resto aparece arrastando a lista
+  const LINHAS_VISIVEIS = 6
+  const houveInteracao = termoBusca !== '' || tecladoAberto || inicioLista !== 0
 
   useEffect(() => {
     aoAlterarInteracao?.(houveInteracao)
@@ -269,9 +272,6 @@ export function TelaInicio({
     <div className="viasp-tela-inicio">
       {/* 1. Área Hero Principal (Figma) */}
       <section className="viasp-tela-inicio__hero">
-        <span className="viasp-tela-inicio__tag">
-          TRANSPORTE PÚBLICO • SÃO PAULO
-        </span>
         <TextoGrande as="h1" variante="display">
           Olá! Aonde vamos?
         </TextoGrande>
@@ -359,14 +359,20 @@ export function TelaInicio({
           }
         }}
       >
-        <div className="viasp-tela-inicio__mapa-banner-icone">
+        <span className="viasp-tela-inicio__mapa-banner-icone" aria-hidden="true">
           <Icone nome="mapa" tamanho="1.5rem" />
-        </div>
-        <div className="viasp-tela-inicio__mapa-banner-texto">
-          <strong>Ver mapa</strong>
-          <span>Explore a região</span>
-        </div>
-        <Icone nome="avancar" className="viasp-tela-inicio__mapa-banner-seta" />
+        </span>
+        <TextoGrande
+          as="span"
+          variante="destaque"
+          peso="bold"
+          className="viasp-tela-inicio__mapa-banner-texto"
+        >
+          Ver mapa
+        </TextoGrande>
+        <span className="viasp-tela-inicio__mapa-banner-seta" aria-hidden="true">
+          <Icone nome="avancar" tamanho="1.25rem" />
+        </span>
       </div>
 
       {/* Estado de Erro da API (US08 / ISS-20.3) */}
@@ -387,14 +393,10 @@ export function TelaInicio({
               <span className="viasp-tela-inicio__ponto-dot" />
               <span>VOCÊ ESTÁ EM</span>
             </div>
+            {/* O endereço completo do ponto fica no rodapé da tela inicial */}
             <TextoGrande as="h2" variante="titulo">
               {totem?.parada?.nome || 'Ponto de ônibus'}
             </TextoGrande>
-            {totem?.parada?.endereco && (
-              <TextoGrande variante="corpo" cor="secundario">
-                {totem.parada.endereco}
-              </TextoGrande>
-            )}
           </div>
 
           <div className="viasp-tela-inicio__ponto-status">
@@ -441,32 +443,28 @@ export function TelaInicio({
             )}
           </div>
         ) : (
-          <div className="viasp-tela-inicio__linhas-lista" role="list">
-            {(mostrarTodas ? linhas : linhas.slice(0, limiteLinhas)).map(
-              (linha, idx) => (
-                <ItemLinha
-                  key={linha.codigo || linha.numero}
-                  linha={linha}
-                  index={idx}
-                  previsao={previsoesPorLinha[linha.codigo || linha.numero]}
-                  aoSelecionar={(linhaSelecionada) => {
-                    setTecladoAberto(false)
-                    aoSelecionarLinha(linhaSelecionada)
-                  }}
-                />
-              )
+          <ListaCiclica
+            // Nova busca recomeça a lista do topo
+            key={termoDebounced}
+            itens={linhas}
+            chave={(linha) =>
+              `${linha.codigo || linha.numero}-${linha.sentido ?? ''}`
+            }
+            visiveis={LINHAS_VISIVEIS}
+            aoMover={setInicioLista}
+            voltarAoInicioMs={voltarListaAoInicioMs}
+            rotulo="Linhas deste ponto por ordem de chegada"
+            renderizarItem={(linha) => (
+              <ItemLinha
+                linha={linha}
+                previsao={previsoesPorLinha[linha.codigo || linha.numero]}
+                aoSelecionar={(linhaSelecionada) => {
+                  setTecladoAberto(false)
+                  aoSelecionarLinha(linhaSelecionada)
+                }}
+              />
             )}
-          </div>
-        )}
-
-        {linhas.length > limiteLinhas && !mostrarTodas && (
-          <button
-            type="button"
-            className="viasp-tela-inicio__ver-todas"
-            onClick={() => setMostrarTodas(true)}
-          >
-            Ver todas as {linhas.length} linhas deste ponto →
-          </button>
+          />
         )}
       </Cartao>
     </div>

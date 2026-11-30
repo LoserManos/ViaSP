@@ -18,7 +18,7 @@ describe('Navegação por Estado no Totem (ISS-14.2)', () => {
       expect(screen.getByText(/8012-10/i)).toBeInTheDocument()
     })
 
-    // O cabeçalho mostra a parada vinda de /api/totem, não um nome fixo
+    // Na tela inicial, o rodapé mostra a parada vinda de /api/totem, não um nome fixo
     await waitFor(() => {
       expect(
         screen.getByText(/Parada MASP — Av\. Paulista, 1578/)

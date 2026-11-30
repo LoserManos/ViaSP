@@ -30,4 +30,8 @@
   .viasp-rodape-totem span {
     white-space: nowrap;
   }
+  /* O endereço completo do ponto pode quebrar em duas linhas */
+  .viasp-rodape-totem .viasp-rodape-totem__ponto {
+    white-space: normal;
+  }
 }

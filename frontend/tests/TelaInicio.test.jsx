@@ -94,10 +94,7 @@ describe('TelaInicial alinhada ao protótipo Figma', () => {
   it('renderiza os elementos principais da identidade visual do Figma', async () => {
     render(<TelaInicio aoSelecionarLinha={() => {}} />)
 
-    // Tag e Hero
-    expect(
-      screen.getByText('TRANSPORTE PÚBLICO • SÃO PAULO')
-    ).toBeInTheDocument()
+    // Hero
     expect(screen.getByText('Olá! Aonde vamos?')).toBeInTheDocument()
 
     // Campo de busca e botão de voz
@@ -108,14 +105,14 @@ describe('TelaInicial alinhada ao protótipo Figma', () => {
 
     // Banner de mapa
     expect(screen.getByText('Ver mapa')).toBeInTheDocument()
-    expect(screen.getByText('Explore a região')).toBeInTheDocument()
 
     // Cartão unificado do ponto
     expect(await screen.findByText('VOCÊ ESTÁ EM')).toBeInTheDocument()
     expect(screen.getByText('Av. Paulista, 1578')).toBeInTheDocument()
+    // O endereço completo do ponto fica no rodapé (App), não no cartão
     expect(
-      screen.getByText('Parada MASP — Sentido Consolação')
-    ).toBeInTheDocument()
+      screen.queryByText('Parada MASP — Sentido Consolação')
+    ).not.toBeInTheDocument()
     expect(screen.getByText(/Atualizado em\s*:/i)).toBeInTheDocument()
 
     // Tabela com colunas
@@ -488,20 +485,78 @@ describe('TelaInicio: lista completa, busca por voz e limpeza (ISS-30.2)', () =>
     ReconhecimentoFalso.ultima = null
   })
 
-  it('US01: mostra as primeiras linhas e expande para todas as linhas do ponto', async () => {
+  it('US01: mostra sempre só 6 linhas e avisa que dá para arrastar', async () => {
     render(<TelaInicio aoSelecionarLinha={() => {}} />)
 
     expect(await screen.findByText('7000-10')).toBeInTheDocument()
+    expect(screen.getByText('7050-10')).toBeInTheDocument()
     expect(screen.queryByText('7060-10')).not.toBeInTheDocument()
-
-    fireEvent.click(
-      screen.getByRole('button', { name: /ver todas as 7 linhas/i })
-    )
-
-    expect(screen.getByText('7060-10')).toBeInTheDocument()
+    expect(screen.getAllByRole('listitem')).toHaveLength(6)
+    expect(
+      screen.getByText(/arraste para ver a outra linha/i)
+    ).toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: /ver todas as/i })
     ).not.toBeInTheDocument()
+  })
+
+  it('US01: rolar para baixo gira a lista e continua mostrando 6 linhas', async () => {
+    const aoAlterarInteracao = vi.fn()
+    render(
+      <TelaInicio
+        aoSelecionarLinha={() => {}}
+        aoAlterarInteracao={aoAlterarInteracao}
+      />
+    )
+    await screen.findByText('7000-10')
+
+    fireEvent.wheel(
+      screen.getByRole('list', { name: /linhas deste ponto/i }),
+      { deltaY: 120 }
+    )
+
+    await waitFor(() => {
+      expect(screen.queryByText('7000-10')).not.toBeInTheDocument()
+    })
+    expect(screen.getByText('7060-10')).toBeInTheDocument()
+    expect(screen.getAllByRole('listitem')).toHaveLength(6)
+    // Lista girada conta como interação, para a inatividade voltar ao início
+    expect(aoAlterarInteracao).toHaveBeenLastCalledWith(true)
+  })
+
+  it('US01: parada por um tempo, a lista girada volta sozinha para a primeira linha', async () => {
+    render(
+      <TelaInicio aoSelecionarLinha={() => {}} voltarListaAoInicioMs={50} />
+    )
+    await screen.findByText('7000-10')
+
+    fireEvent.wheel(
+      screen.getByRole('list', { name: /linhas deste ponto/i }),
+      { deltaY: 120 }
+    )
+    await waitFor(() => {
+      expect(screen.queryByText('7000-10')).not.toBeInTheDocument()
+    })
+
+    expect(await screen.findByText('7000-10')).toBeInTheDocument()
+    expect(screen.queryByText('7060-10')).not.toBeInTheDocument()
+  })
+
+  it('US01: a lista é cíclica: subir a partir da primeira mostra a última', async () => {
+    render(<TelaInicio aoSelecionarLinha={() => {}} />)
+    await screen.findByText('7000-10')
+
+    fireEvent.keyDown(
+      screen.getByRole('list', { name: /linhas deste ponto/i }),
+      { key: 'ArrowUp' }
+    )
+
+    await waitFor(() => {
+      expect(screen.queryByText('7050-10')).not.toBeInTheDocument()
+    })
+    expect(screen.getByText('7060-10')).toBeInTheDocument()
+    expect(screen.getByText('7000-10')).toBeInTheDocument()
+    expect(screen.getAllByRole('listitem')).toHaveLength(6)
   })
 
   it('US02: "Limpar busca" apaga o termo quando nenhuma linha é encontrada', async () => {
