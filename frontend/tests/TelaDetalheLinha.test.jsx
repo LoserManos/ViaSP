@@ -95,6 +95,37 @@ describe('TelaDetalheLinha (ISS-17 / US06 / US07)', () => {
     expect(api.obterPrevisoes).toHaveBeenCalledWith(1001)
   })
 
+  it('com mais de 3 ônibus a caminho, mostra só a previsão dos 3 primeiros', async () => {
+    vi.spyOn(api, 'obterPrevisoes').mockResolvedValue({
+      horario_referencia: '14:30',
+      previsoes: ['14:55', '14:35', '14:50', '14:40', '14:45'].map(
+        (horario, i) => ({
+          horario_previsto: horario,
+          veiculo: { prefixo: `9000${i}` },
+        })
+      ),
+    })
+
+    const { container } = render(
+      <TelaDetalheLinha linha={linhaExemplo} aoVoltar={vi.fn()} />
+    )
+
+    await waitFor(() => {
+      expect(screen.getByText('3º veículo')).toBeInTheDocument()
+    })
+    // Próximo (5 min) no destaque; "Depois" (10 min) e 3º veículo (15 min) na lista
+    expect(screen.getByText('Depois')).toBeInTheDocument()
+    const itens = container.querySelectorAll('.line-departures li')
+    expect(itens).toHaveLength(2)
+    expect(itens[0]).toHaveTextContent('10 min')
+    expect(itens[1]).toHaveTextContent('15 min')
+    expect(screen.queryByText('4º veículo')).not.toBeInTheDocument()
+    expect(screen.queryByText('5º veículo')).not.toBeInTheDocument()
+    expect(itens[1]).toHaveTextContent('14:45')
+    // O diagrama também não desenha mais de 3 ônibus
+    expect(container.querySelectorAll('.line-bus').length).toBeLessThanOrEqual(3)
+  })
+
   it('carrega dinamicamente as paradas da linha via listarParadasDaLinha', async () => {
     const mockParadas = [
       { codigo: 1, nome: 'Estação Inicial Teste', access: true },

@@ -25,7 +25,7 @@ describe('Navegação por Estado no Totem (ISS-14.2)', () => {
       ).toBeInTheDocument()
     })
 
-    // Na tela inicial, o botão de voltar não deve estar presente no cabeçalho
+    // Na tela inicial não há botão de voltar
     expect(
       screen.queryByRole('button', { name: /voltar para a tela anterior/i })
     ).not.toBeInTheDocument()
@@ -51,7 +51,7 @@ describe('Navegação por Estado no Totem (ISS-14.2)', () => {
       expect(
         screen.getByText(/próximo ônibus nesta parada/i)
       ).toBeInTheDocument()
-      // O cabeçalho com o logo do viaSP e parada atual continua visível
+      // O rodapé com o logo do viaSP e a parada atual continua visível (não há mais cabeçalho)
       expect(screen.getByText('SP')).toBeInTheDocument()
       expect(
         screen.getByText(/Parada MASP — Av\. Paulista, 1578/)

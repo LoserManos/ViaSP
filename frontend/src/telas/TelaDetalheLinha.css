@@ -29,6 +29,8 @@
 
 .map-section.line-screen,
 .line-screen {
+  /* Ocupa a altura disponível sem crescer: quem rola é o itinerário */
+  min-height: 0;
   border-radius: 0;
   border-top-left-radius: 0;
   border-top-right-radius: 0;
@@ -249,14 +251,36 @@
 }
 
 .line-body {
+  flex: 1;
+  min-height: 0;
   grid-template-columns: 1fr 340px;
+  grid-template-rows: minmax(0, 1fr);
 }
 
+/* Itinerário com altura fixa (a que sobra na tela); o resto aparece rolando/arrastando */
 .line-diagram-wrap {
   padding: 20px 28px 28px;
   background: linear-gradient(var(--canvas), var(--paper) 220px);
   overflow-x: auto;
-  max-height: 720px;
+  overflow-y: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.line-diagram-wrap:active {
+  cursor: grabbing;
+}
+
+.line-diagram-wrap:focus-visible {
+  outline: 4px solid var(--cor-foco, #2563eb);
+  outline-offset: -4px;
+}
+
+/* Painel do próximo ônibus: sempre visível; rola sozinho só se faltar espaço */
+.line-body > .line-panel {
+  min-height: 0;
   overflow-y: auto;
 }
 
@@ -679,8 +703,9 @@
   margin: 0;
 }
 
-.line-panel .detail-cta {
-  margin-top: auto;
+/* "Ver linha no mapa" ocupa uma linha inteira logo abaixo de "Voltar | linha" */
+.line-header .line-header-mapa {
+  flex-basis: 100%;
 }
 
 .line-error-box {
@@ -765,6 +790,7 @@
 @media (max-width: 860px) {
   .line-body {
     grid-template-columns: 1fr;
+    grid-template-rows: minmax(160px, 1fr) minmax(0, max-content);
   }
   .line-direction {
     width: 100%;
@@ -807,10 +833,7 @@
   .line-body {
     flex: 1;
     grid-template-columns: 1fr;
-    grid-template-rows: 1fr auto;
-  }
-  .line-diagram-wrap {
-    max-height: none;
+    grid-template-rows: minmax(160px, 1fr) minmax(0, max-content);
   }
   .line-diagram {
     max-width: none;

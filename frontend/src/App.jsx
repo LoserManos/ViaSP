@@ -1,5 +1,4 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import { CabecalhoTotem } from './componentes/layout/CabecalhoTotem'
 import { RodapeTotem } from './componentes/layout/RodapeTotem'
 import { AvisoInatividade } from './componentes/feedback/AvisoInatividade'
 import { useInatividade } from './hooks/useInatividade'
@@ -67,7 +66,7 @@ function App({
     return () => window.removeEventListener('resize', atualizar)
   }, [])
 
-  // Nome da parada no cabeçalho vem do backend; se falhar, o logo mostra o subtítulo padrão
+  // Nome da parada no rodapé vem do backend; se falhar, o rodapé mostra só o logo e o relógio
   useEffect(() => {
     let ativo = true
     obterTotem()
@@ -120,7 +119,6 @@ function App({
     aoExpirar: voltarPorInatividade,
   })
 
-  const naInicio = navegacao.tela === 'inicio'
   const nomeParadaCompleto =
     parada && [parada.nome, parada.endereco].filter(Boolean).join(' — ')
 
@@ -133,9 +131,11 @@ function App({
 
   return (
     <>
-      <div className="viasp-app">
-        {/* Cabeçalho fixo do totem; na tela inicial, logo e ponto ficam no rodapé */}
-        {!naInicio && <CabecalhoTotem nomeParada={nomeParadaCompleto} />}
+      <div
+        className={`viasp-app ${
+          navegacao.tela === 'detalhe' ? 'viasp-app--altura-fixa' : ''
+        }`}
+      >
 
         {/* Conteúdo dinâmico renderizado de acordo com o estado ativo */}
         <main className="viasp-app__conteudo">
@@ -169,8 +169,8 @@ function App({
           )}
         </main>
 
-        {/* Rodapé fixo: na tela inicial mostra logo, ponto e horário */}
-        <RodapeTotem comMarca={naInicio} nomeParada={nomeParadaCompleto} />
+        {/* Rodapé fixo em todas as telas: logo, ponto e horário (não há cabeçalho no topo) */}
+        <RodapeTotem nomeParada={nomeParadaCompleto} />
       </div>
 
       {inatividade.emAviso && (

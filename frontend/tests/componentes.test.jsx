@@ -206,27 +206,27 @@ describe('Componente: CabecalhoTotem', () => {
 })
 
 describe('Componente: RodapeTotem', () => {
-  it('exibe o relógio e a indicação de dados em tempo real da SPTrans', () => {
-    render(<RodapeTotem />)
+  it('mostra o logo, o ponto do totem e o relógio (no lugar do antigo cabeçalho)', () => {
+    render(<RodapeTotem nomeParada="Av. Paulista, 2027 — Conjunto Nacional" />)
 
-    expect(screen.getByText('Dados em tempo real')).toBeInTheDocument()
-    expect(screen.getByText('SPTrans')).toBeInTheDocument()
-    // O relógio exibe o horário formatado (ex: HH:MM)
-    const horaRegex = /^\d{2}:\d{2}$/
-    expect(screen.getByText(horaRegex)).toBeInTheDocument()
-  })
-
-  it('na tela inicial mostra o logo, o ponto e o relógio no lugar da SPTrans', () => {
-    render(
-      <RodapeTotem comMarca nomeParada="Av. Paulista, 2027 — Conjunto Nacional" />
-    )
-
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument()
     expect(screen.getByText('SP')).toBeInTheDocument()
     expect(
       screen.getByText('Av. Paulista, 2027 — Conjunto Nacional')
     ).toBeInTheDocument()
     expect(screen.getByText(/^\d{2}:\d{2}$/)).toBeInTheDocument()
+    expect(
+      screen.getByRole('status', { name: /horário atual: \d{2}:\d{2}/i })
+    ).toBeInTheDocument()
+    // O rodapé antigo com "Dados em tempo real · SPTrans" saiu
     expect(screen.queryByText('Dados em tempo real')).not.toBeInTheDocument()
+  })
+
+  it('sem o nome do ponto, mostra só o logo e o relógio', () => {
+    render(<RodapeTotem />)
+
+    expect(screen.getByText('SP')).toBeInTheDocument()
+    expect(screen.getByText(/^\d{2}:\d{2}$/)).toBeInTheDocument()
   })
 })
 
