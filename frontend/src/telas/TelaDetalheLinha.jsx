@@ -425,10 +425,11 @@ export function TelaDetalheLinha({
             {code}
           </span>
           <div>
-            <div className="section-label">
-              <Icon name="route" size={19} /> Linha de ônibus
-            </div>
-            <h2 id="line-title">Destino: {towards}</h2>
+            {/* Na tela só o nome do destino; "Destino:" fica para leitores de tela */}
+            <h2 id="line-title">
+              <span className="sr-only">Destino: </span>
+              {towards}
+            </h2>
             {from && to && (
               <div className="sr-only">
                 Sentido: {from} → {to}
@@ -604,9 +605,6 @@ export function TelaDetalheLinha({
                   {firstEta}
                   <small> min</small>
                 </strong>
-                <span>
-                  Sentido <b>{towards}</b> · às {firstHorario}
-                </span>
               </>
             ) : carregandoPrevisao ? (
               <span>Carregando previsão...</span>

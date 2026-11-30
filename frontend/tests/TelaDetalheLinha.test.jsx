@@ -82,12 +82,13 @@ describe('TelaDetalheLinha (ISS-17 / US06 / US07)', () => {
         screen.getByText('Próximo ônibus nesta parada')
       ).toBeInTheDocument()
       expect(screen.getByText('5')).toBeInTheDocument()
-      expect(screen.getByText(/Sentido.*às 14:35/i)).toBeInTheDocument()
       expect(screen.getByText('Depois')).toBeInTheDocument()
       expect(screen.getByText('18 min')).toBeInTheDocument()
       expect(screen.getByText('14:48')).toBeInTheDocument()
     })
 
+    // O destaque do próximo ônibus mostra só os minutos, sem "Sentido ... · às ..."
+    expect(screen.queryByText(/Sentido.*às 14:35/i)).not.toBeInTheDocument()
     expect(
       screen.queryByText(/veículos em circulação/i)
     ).not.toBeInTheDocument()
