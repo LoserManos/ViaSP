@@ -141,7 +141,7 @@ Prioridade definida pelo impacto no público-alvo (mapas de empatia: passageira 
 
 | Risco | Probabilidade | Impacto | Mitigação atual | Próximo passo |
 | :--- | :--- | :--- | :--- | :--- |
-| **API Olho Vivo instável, mudar de formato ou bloquear o acesso** (em 29/11/2026 respondeu 403 da Cloudflare a partir da máquina de desenvolvimento) | Média | Alto | Cache com fallback desatualizado (ADR-003), mensagens claras (ADR-004), teste de contrato | Rodar o contrato a partir da rede do totem. Registrar User-Agent e IP fixos junto à SPTrans, se necessário |
+| **API Olho Vivo instável, mudar de formato ou bloquear o acesso** (em 29/11/2026 respondeu 403 da Cloudflare a partir de uma máquina de desenvolvimento; de outra rede, no mesmo dia, respondeu normalmente) | Média | Alto | Cache com fallback desatualizado (ADR-003), mensagens claras (ADR-004), teste de contrato | Rodar o contrato a partir da rede do totem. Registrar User-Agent e IP fixos junto à SPTrans, se necessário |
 | Token expirado ou vazado | Baixa | Alto | Token só no `.env`, mascarado em logs e banco | Rotina 2.2 |
 | GTFS desatualizado (linhas e paradas novas) | Média | Médio | Fallback para a Olho Vivo no itinerário | Rotina 2.5 trimestral |
 | **Dados fixos no código exibidos ao passageiro**: na tela de detalhe, "Tarifa R$ 5,00" e "Intervalo médio" com padrão de 12 min, que a API não fornece | Alta | Médio | — | Remover ou tornar configurável na ISS-33 (#80) |
