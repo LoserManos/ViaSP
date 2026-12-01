@@ -55,9 +55,9 @@ A integração usa duas fontes de dados abertos da SPTrans:
 A integração foi verificada de três formas:
 
 1. **Teste de contrato com a API real.** `pytest -m integration` autentica na Olho Vivo e confere o formato das respostas usadas pelo totem. Resultado em 29/11/2026: **4 de 4 aprovados**.
-2. **Passagem manual com a API real.** Em 29/11/2026, das 16:38 às 16:43, foi percorrida a coluna B do [roteiro de validação](../qualidade/roteiro-validacao-mvp.md) no build de produção. Configuração: parada do totem 440016921 (Av. Paulista, 2027) e tela de 1080×1920. Resultado: **23 critérios aprovados e nenhum reprovado**. Três ficaram com a cobertura dos testes automatizados:
-   - o 03.4 e o 05.2 exigem a SPTrans ou a rede fora do ar com o backend ligado, o que não dá para provocar com a API real;
-   - o 04.3 já é coberto pelo teste ponta a ponta.
+2. **Passagem manual com a API real.** Em 29/11/2026, das 16:38 às 16:43, foi percorrida a coluna B do [roteiro de validação](../qualidade/roteiro-validacao-mvp.md) no build de produção. Configuração: parada do totem 440016921 (Av. Paulista, 2027) e tela de 1080×1920. Resultado: **23 critérios aprovados e nenhum reprovado** (além das verificações de ausência do token e gravação de logs). Os outros quatro critérios das US01–US08 ficaram com a cobertura dos testes automatizados:
+   - o `03.4` e o `05.2` exigem a SPTrans ou a rede fora do ar com o backend ligado, o que não dá para provocar com a API real (cobertos na coluna A e nos testes automatizados);
+   - o `04.3` e o `08.5` já são cobertos pelos testes de integração e ponta a ponta.
 3. **Logs de uso.** A tabela `log_consulta` gravou 194 consultas reais durante a passagem:
    - 92 com previsão e 102 sem ônibus a caminho;
    - todas com a parada do totem;

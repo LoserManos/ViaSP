@@ -35,7 +35,7 @@ O totem mostra as linhas que passam no ponto configurado e seus sentidos, permit
 
 ## Como rodar
 
-**Pré-requisitos:** Python 3.12+, Node.js 20+ e um token da [API Olho Vivo](https://www.sptrans.com.br/desenvolvedores/).
+**Pré-requisitos:** Python 3.12+, Node.js 22+ e um token da [API Olho Vivo](https://www.sptrans.com.br/desenvolvedores/).
 
 ```bash
 # Backend (terminal 1)
