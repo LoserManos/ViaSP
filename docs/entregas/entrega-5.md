@@ -12,7 +12,7 @@ Este documento é o relatório final pedido no [enunciado do trabalho](../enunci
 
 | Requisito do enunciado | Onde está |
 | --- | --- |
-| Apresentação final com demonstração ao vivo da solução | Slides "ViaSP — Apresentação final" (10 slides, 15 min), a entregar no Moodle. A demonstração segue a [seção 6](#6-roteiro-da-demonstração) deste documento |
+| Apresentação final com demonstração ao vivo da solução | [Slides "ViaSP — Apresentação final"](https://docs.google.com/presentation/d/10m4iWcxbrgJzyGXxhBjATrsLsKbKP1hubg9Zw2f_IPQ/edit?usp=sharing) no Google Slides: 15 slides em cinco partes (processo, requisitos, arquitetura e decisões, padrões com a demonstração, verificação), com cerca de 15 minutos. O texto de cada fala está nas notas dos slides. A demonstração segue a [seção 6](#6-roteiro-da-demonstração) deste documento |
 | Evidência da integração com a API de dados abertos | [Seção 2](#2-evidência-da-integração-com-a-api-olho-vivo) deste documento e a coluna B do [roteiro de validação](../qualidade/roteiro-validacao-mvp.md) |
 | Relatório final com análise dos resultados, desafios superados e melhorias futuras | Este documento: seções [3](#3-análise-dos-resultados), [4](#4-desafios-superados) e [5](#5-melhorias-futuras) |
 
