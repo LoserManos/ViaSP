@@ -1,6 +1,6 @@
 # Arquitetura do ViaSP
 
-> **Issue:** ISS-34 (#81). Este documento descreve o sistema **como foi construído** na Entrega 3. A [versão inicial](#8-histórico-da-arquitetura-inicial) previa voz com IA no backend, mas isso ficou fora do MVP.
+> **Issue:** ISS-34 (#81). Este documento descreve o sistema **como foi construído** na Entrega 3. A [versão inicial](#8-histórico-arquitetura-inicial) previa voz com IA no backend, mas isso ficou fora do MVP.
 
 O ViaSP é um totem de ponto de ônibus. Um navegador em modo quiosque mostra um aplicativo React. O aplicativo conversa com um backend FastAPI na mesma máquina, e o backend consulta a API Olho Vivo da SPTrans, usa o GTFS da SPTrans guardado em SQLite e registra logs de uso.
 

@@ -47,7 +47,7 @@ A pirâmide é intencional: a maior parte da confiança vem de testes unitários
 | **FastAPI `TestClient`** | Testes de integração das rotas `/api/*` |
 | **Ruff** | Lint do backend (bloqueia o CI) |
 | **Vitest** + **Testing Library** + **jsdom** | Testes de componentes, hooks e telas (`frontend/tests`) |
-| **@vitest/coverage-v8** | Cobertura do frontend (a configurar na ISS-30) |
+| **@vitest/coverage-v8** | Cobertura do frontend, publicada no CI (ISS-30) |
 | **ESLint** + **Prettier** | Lint e formatação do frontend (bloqueiam o CI) |
 | **Playwright** | Testes de aceitação ponta a ponta (ISS-31) |
 | **GitHub Actions** (`.github/workflows/ci.yml`) | Executa lint e testes de backend e frontend, além do build, em todo PR |
@@ -196,7 +196,7 @@ Legenda: ✅ teste existente · 🔲 planejado (issue indicada) · **M** roteiro
 | Logs de uso sem dados sensíveis e sem derrubar a resposta — ISS-12 | ✅ `test_banco.py` (5 testes) · ✅ `test_api.py::test_consultar_previsoes_grava_log_em_segundo_plano`, `test_consultar_previsoes_devolve_resposta_mesmo_com_banco_indisponivel` |
 | Token da SPTrans nunca exposto em logs, exceções ou banco | ✅ `test_cliente_sptrans.py::test_token_mascarado_em_logs_e_excecoes`, `test_funcao_mascarar_token` · ✅ `test_banco.py::test_registrar_consulta_nunca_grava_token_no_banco` |
 | Alvos de toque ≥ 64 px e contraste adequado | ✅ `componentes.test.jsx` › "define alvo de toque mínimo de 64 px nos tokens", "possui paleta de alto contraste…" · **M** (tela touch) |
-| Modo quiosque: tela cheia, sem sair da aplicação, volta sozinho após reinício — ISS-22 | 🔲 roteiro manual da ISS-22.2 · **M** |
+| Modo quiosque: tela cheia, sem sair da aplicação, volta sozinho após reinício — ISS-22 | ✅ `quiosque.test.js` (9 testes), `test_frontend_estatico.py` (4 testes) · **M** ([roteiro do quiosque](../produto/instalacao.md#6-roteiro-de-teste-manual-do-quiosque-iss-222)) |
 
 ---
 

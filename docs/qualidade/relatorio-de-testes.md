@@ -15,9 +15,9 @@
 | Integração (frontend: telas e `App` com a API simulada) | Vitest | 71 | 71 | 0 | — (ver total) |
 | **Total frontend** | Vitest | **159** | **159** | **0** | **93,8%** das linhas de `src/` (82,7% ramos · 91,3% funções) |
 | **Aceitação ponta a ponta** | Playwright | **28** | **28** | **0** | 100% dos critérios das US01 a US08 com pelo menos um cenário |
-| Contrato com a API real | pytest `-m integration` | 4 | 0 | 4 | Bloqueado por rede (seção 5) |
+| **Contrato com a API real** | pytest `-m integration` | **4** | **4** | **0** | Executado em 29/11/2026 contra a Olho Vivo (seção 5) |
 
-**365 testes automatizados aprovados de 365** nos níveis que rodam no CI (178 + 159 + 28). Nenhum teste instável: a suíte do Playwright rodou várias vezes seguidas, com Node 22 e Node 24, sem falha nem nova tentativa, e também passa no job de aceitação do CI.
+**365 testes automatizados aprovados de 365** nos níveis que rodam no CI (178 + 159 + 28), além de **4 de 4** no teste de contrato contra a API Olho Vivo real (total de **369/369**). Nenhum teste instável: a suíte do Playwright rodou várias vezes seguidas, com Node 22 e Node 24, sem falha nem nova tentativa, e também passa no job de aceitação do CI.
 
 ## 2. Resultados por nível
 
@@ -71,35 +71,35 @@ Legenda: ✅ passou · ☐ pendente · — não se aplica
 
 | Critério | Unit./Integ. | E2E | Manual, ambiente simulado | Manual, API real |
 | :--- | :---: | :---: | :---: | :---: |
-| 01.1 Linhas do ponto | ✅ | ✅ | ✅ | ☐ |
-| 01.2 Sentido de cada linha | ✅ | ✅ | ✅ | ☐ |
-| 01.3 Sem ônibus a caminho | ✅ | ✅ | ✅ | ☐ |
-| 02.1 Teclado virtual | ✅ | ✅ | — | ☐ |
-| 02.2 Filtro por número ou destino | ✅ | ✅ | ✅ | ☐ |
-| 02.3 Busca sem resultado + limpar | ✅ | ✅ | — | ☐ |
-| 02.4 Seleção abre o detalhe | ✅ | ✅ | — | ☐ |
-| 03.1 Número, destino e sentido | ✅ | ✅ | — | ☐ |
-| 03.2 Paradas + "Você está aqui" | ✅ | ✅ | ✅ | ☐ |
-| 03.3 Voltar | ✅ | ✅ | — | ☐ |
-| 03.4 Falha no itinerário + nova tentativa | ✅ | ✅ | ✅ | ☐ |
-| 04.1 Retorno por inatividade | ✅ | ✅ | — | ☐ |
-| 04.2 Toque reinicia a contagem | ✅ | ✅ | — | ☐ |
-| 04.3 Busca apagada | ✅ | ✅ | — | ☐ |
-| 04.4 Aviso antes do retorno | ✅ | ✅ | — | ☐ |
-| 05.1 Posição no mapa | ✅ | ✅ | ✅ | ☐ |
-| 05.2 Mapa continua informativo | ✅ | ✅ | ✅ | ☐ |
-| 06.1 Previsões claras e ordenadas | ✅ | ✅ | ✅ | ☐ |
-| 06.2 Atualização contínua | ✅ | ✅ | ✅ | ☐ |
-| 06.3 "Sem previsão" não é erro | ✅ | ✅ | ✅ | ☐ |
-| 07.1 Horário da atualização | ✅ | ✅ | ✅ | ☐ |
-| 07.2 Dado desatualizado sinalizado | ✅ | ✅ | ✅ | ☐ |
-| 08.1 Cobertura das falhas | ✅ | ✅ | ✅ | ☐ |
-| 08.2 Mensagens sem termos técnicos | ✅ | ✅ | — | ☐ (leitura por alguém de fora do grupo) |
-| 08.3 "Tentar novamente" | ✅ | ✅ | ✅ | ☐ |
-| 08.4 Dado anterior mantido | ✅ | ✅ | ✅ | ☐ |
-| 08.5 Erro padronizado | ✅ | ✅ | ✅ | — |
+| 01.1 Linhas do ponto | ✅ | ✅ | ✅ | ✅ |
+| 01.2 Sentido de cada linha | ✅ | ✅ | ✅ | ✅ |
+| 01.3 Sem ônibus a caminho | ✅ | ✅ | ✅ | ✅ (por linha) |
+| 02.1 Teclado virtual | ✅ | ✅ | — | ✅ |
+| 02.2 Filtro por número ou destino | ✅ | ✅ | ✅ | ✅ |
+| 02.3 Busca sem resultado + limpar | ✅ | ✅ | — | ✅ |
+| 02.4 Seleção abre o detalhe | ✅ | ✅ | — | ✅ |
+| 03.1 Número, destino e sentido | ✅ | ✅ | — | ✅ |
+| 03.2 Paradas + "Você está aqui" | ✅ | ✅ | ✅ | ✅ |
+| 03.3 Voltar | ✅ | ✅ | — | ✅ |
+| 03.4 Falha no itinerário + nova tentativa | ✅ | ✅ | ✅ | ☐ (exige SPTrans fora c/ backend no ar) |
+| 04.1 Retorno por inatividade | ✅ | ✅ | — | ✅ |
+| 04.2 Toque reinicia a contagem | ✅ | ✅ | — | ✅ |
+| 04.3 Busca apagada | ✅ | ✅ | — | — (coberto pelo E2E) |
+| 04.4 Aviso antes do retorno | ✅ | ✅ | — | ✅ |
+| 05.1 Posição no mapa | ✅ | ✅ | ✅ | ✅ |
+| 05.2 Mapa continua informativo | ✅ | ✅ | ✅ | ☐ (exige rede ou GTFS fora) |
+| 06.1 Previsões claras e ordenadas | ✅ | ✅ | ✅ | ✅ |
+| 06.2 Atualização contínua | ✅ | ✅ | ✅ | ✅ |
+| 06.3 "Sem previsão" não é erro | ✅ | ✅ | ✅ | ✅ |
+| 07.1 Horário da atualização | ✅ | ✅ | ✅ | ✅ |
+| 07.2 Dado desatualizado sinalizado | ✅ | ✅ | ✅ | ✅ |
+| 08.1 Cobertura das falhas | ✅ | ✅ | ✅ | ✅ (parcial: backend parado) |
+| 08.2 Mensagens sem termos técnicos | ✅ | ✅ | — | ✅ (grupo; leitura externa pendente) |
+| 08.3 "Tentar novamente" | ✅ | ✅ | ✅ | ✅ |
+| 08.4 Dado anterior mantido | ✅ | ✅ | ✅ | ✅ |
+| 08.5 Erro padronizado | ✅ | ✅ | ✅ | — (coberto em integ./E2E) |
 
-**Todos os critérios das US01 a US08 passaram nos testes automatizados (unitários, de integração e E2E).** A passagem manual com a API Olho Vivo real (coluna B do roteiro) foi feita em 29/11/2026, sem nenhum critério reprovado.
+**Todos os critérios das US01 a US08 passaram nos testes automatizados (unitários, de integração e E2E).** Na passagem manual com a API Olho Vivo real (coluna B do roteiro, em 29/11/2026), **23 critérios foram aprovados e nenhum foi reprovado**; os outros 4 (`03.4`, `05.2`, `04.3` e `08.5`) ficaram cobertos pela coluna A e pelos testes automatizados.
 
 ## 4. Defeitos encontrados e correções
 
@@ -137,9 +137,9 @@ Os nove defeitos encontrados antes da entrega (D1 a D9) foram corrigidos. A colu
   - o **Playwright** encontrou D8.
 
   D8 passava em todos os testes unitários, porque os mocks devolviam só a linha certa. Ele só apareceu quando a SPTrans simulada passou a responder como a busca aproximada real.
-- **Simulador com respostas reais.** Gravar as respostas da Olho Vivo no spike (#54) e reaproveitá-las nos três níveis foi o que permitiu testar todos os tipos de falha sem depender da rede. Esse mesmo bloqueio de rede (403) afeta o teste de contrato com a API real.
+- **Simulador com respostas reais e validação ao vivo.** Gravar as respostas da Olho Vivo no spike (#54) e reaproveitá-las nos três níveis foi o que permitiu testar todos os tipos de falha sem depender da rede — inclusive contornando o bloqueio 403 da Cloudflare durante o desenvolvimento. Em 29/11/2026, de outra rede, o teste de contrato (4 de 4) e a coluna B do roteiro confirmaram a aderência à API real.
 - **Riscos residuais:**
-  - a integração real ainda não teve uma execução bem-sucedida registrada nesta máquina;
+  - o bloqueio 403 da Cloudflare depende do IP/rede de origem (mitigado por cache, fallback e plano B com a SPTrans simulada; ver [plano de manutenção](../produto/manutencao-e-evolucao.md#5-riscos-conhecidos));
   - a cobertura de ramos do frontend (82,7%) é menor que a de linhas, principalmente nos fallbacks visuais da `TelaDetalheLinha`, apontada como dívida técnica no [relatório de refatorações](relatorio-de-refatoracoes.md#4-dívida-técnica-restante-para-as-próximas-iterações).
 
 ## 7. Como reproduzir
