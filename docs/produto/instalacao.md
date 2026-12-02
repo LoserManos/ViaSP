@@ -32,7 +32,7 @@ login automático ──► sessão gráfica ──► autostart viasp-quiosque.
 | :--- | :--- |
 | Linux com systemd e sessão gráfica (X11 ou Wayland) | — |
 | Python | 3.12+ (com `venv`) |
-| Node.js e npm | 20+ |
+| Node.js e npm | 22+ |
 | Chromium ou Google Chrome | atual (`sudo apt install chromium` ou `chromium-browser`) |
 | curl | qualquer |
 | Token da API Olho Vivo e GTFS da SPTrans | conta na [área do desenvolvedor da SPTrans](https://www.sptrans.com.br/desenvolvedores/) |

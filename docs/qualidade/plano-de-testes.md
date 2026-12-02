@@ -47,7 +47,7 @@ A pirâmide é intencional: a maior parte da confiança vem de testes unitários
 | **FastAPI `TestClient`** | Testes de integração das rotas `/api/*` |
 | **Ruff** | Lint do backend (bloqueia o CI) |
 | **Vitest** + **Testing Library** + **jsdom** | Testes de componentes, hooks e telas (`frontend/tests`) |
-| **@vitest/coverage-v8** | Cobertura do frontend (a configurar na ISS-30) |
+| **@vitest/coverage-v8** | Cobertura do frontend, publicada no CI (ISS-30) |
 | **ESLint** + **Prettier** | Lint e formatação do frontend (bloqueiam o CI) |
 | **Playwright** | Testes de aceitação ponta a ponta (ISS-31) |
 | **GitHub Actions** (`.github/workflows/ci.yml`) | Executa lint e testes de backend e frontend, além do build, em todo PR |
@@ -196,7 +196,7 @@ Legenda: ✅ teste existente · 🔲 planejado (issue indicada) · **M** roteiro
 | Logs de uso sem dados sensíveis e sem derrubar a resposta — ISS-12 | ✅ `test_banco.py` (5 testes) · ✅ `test_api.py::test_consultar_previsoes_grava_log_em_segundo_plano`, `test_consultar_previsoes_devolve_resposta_mesmo_com_banco_indisponivel` |
 | Token da SPTrans nunca exposto em logs, exceções ou banco | ✅ `test_cliente_sptrans.py::test_token_mascarado_em_logs_e_excecoes`, `test_funcao_mascarar_token` · ✅ `test_banco.py::test_registrar_consulta_nunca_grava_token_no_banco` |
 | Alvos de toque ≥ 64 px e contraste adequado | ✅ `componentes.test.jsx` › "define alvo de toque mínimo de 64 px nos tokens", "possui paleta de alto contraste…" · **M** (tela touch) |
-| Modo quiosque: tela cheia, sem sair da aplicação, volta sozinho após reinício — ISS-22 | 🔲 roteiro manual da ISS-22.2 · **M** |
+| Modo quiosque: tela cheia, sem sair da aplicação, volta sozinho após reinício — ISS-22 | ✅ `quiosque.test.js` (9 testes), `test_frontend_estatico.py` (4 testes) · **M** ([roteiro do quiosque](../produto/instalacao.md#6-roteiro-de-teste-manual-do-quiosque-iss-222)) |
 
 ---
 
@@ -204,9 +204,9 @@ Legenda: ✅ teste existente · 🔲 planejado (issue indicada) · **M** roteiro
 
 | Lacuna | Ação | Issue |
 | :--- | :--- | :--- |
-| Teste de contrato com a API real (`tests/test_contrato_sptrans.py`) ainda sem execução bem-sucedida registrada: em 28/11/2026 a API respondeu 403 da Cloudflare a partir da máquina de desenvolvimento, mesmo sem token | Rodar `pytest -m integration -v` de outra rede, em horário de operação, e registrar o resultado | ISS-29.4 (#76) |
-| Testes de inatividade ainda não estão na `main` | Mergear o PR #107 | ISS-21 (#72) |
-| Roteiro manual: o ambiente completo com a SPTrans simulada foi validado em 29/11/2026; falta a coluna com a API real | Executar a coluna B de [`roteiro-validacao-mvp.md`](roteiro-validacao-mvp.md) | ISS-23.2 (#74) |
+| ~~Teste de contrato com a API real (`tests/test_contrato_sptrans.py`) ainda sem execução bem-sucedida registrada~~ | Executado em 29/11/2026 de outra rede: 4 testes aprovados ([relatório de testes, seção 5](relatorio-de-testes.md#5-pendências)) | ISS-29.4 (#76) |
+| ~~Testes de inatividade ainda não estão na `main`~~ | PR #107 mergeado em 28/11/2026 | ISS-21 (#72) |
+| ~~Roteiro manual: falta a coluna com a API real~~ | Coluna B de [`roteiro-validacao-mvp.md`](roteiro-validacao-mvp.md) executada em 29/11/2026 | ISS-23.2 (#74) |
 
 ---
 

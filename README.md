@@ -8,7 +8,8 @@ Documentação principal:
 - [Enunciado original em DOCX](docs/enunciado/enunciado-trabalho.docx)
 - [Entrega 1: definição do problema, API e planejamento inicial](docs/entregas/entrega-1.md)
 - [Entrega 2: especificação de requisitos e prototipação](docs/entregas/entrega-2.md)
-- [**Entrega 3: implementação e testes**](docs/entregas/entrega-3.md)
+- [Entrega 3: implementação e testes](docs/entregas/entrega-3.md)
+- [**Entrega 5: apresentação final e relatório final**](docs/entregas/entrega-5.md)
 - [Proposta resumida do projeto](docs/produto/projeto.md)
 - [Backlog inicial de funcionalidades](docs/produto/backlog.md)
 - [Histórias de Usuário (User Stories)](docs/produto/user-stories/README.md)
@@ -34,7 +35,7 @@ O totem mostra as linhas que passam no ponto configurado e seus sentidos, permit
 
 ## Como rodar
 
-**Pré-requisitos:** Python 3.12+, Node.js 20+ e um token da [API Olho Vivo](https://www.sptrans.com.br/desenvolvedores/).
+**Pré-requisitos:** Python 3.12+, Node.js 22+ e um token da [API Olho Vivo](https://www.sptrans.com.br/desenvolvedores/).
 
 ```bash
 # Backend (terminal 1)
