@@ -57,8 +57,8 @@ As oito histórias do MVP estão implementadas e testadas. O totem roda o build 
 | Issues fechadas | 66 |
 | Pull requests integrados | 44 |
 | Decisões de arquitetura registradas | 6 ADRs ([índice](../produto/decisoes/README.md)) |
-| Testes automatizados aprovados no CI | 365 de 365: 178 no backend, 159 no frontend e 28 cenários de aceitação |
-| Cobertura de linhas | 97% no backend e 93,8% no frontend (mínimo do CI: 80%) |
+| Testes automatizados aprovados no CI | 396 de 396: 178 no backend, 190 no frontend e 28 cenários de aceitação |
+| Cobertura de linhas | 97% no backend e 94,7% no frontend (mínimo do CI: 80%) |
 | Defeitos encontrados antes da entrega | 9, todos corrigidos com teste de regressão |
 
 Fontes: GitHub em 30/11/2026, [relatório de testes](../qualidade/relatorio-de-testes.md).

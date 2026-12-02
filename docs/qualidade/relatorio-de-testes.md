@@ -17,7 +17,7 @@
 | **Aceitação ponta a ponta** | Playwright | **28** | **28** | **0** | 100% dos critérios das US01 a US08 com pelo menos um cenário |
 | **Contrato com a API real** | pytest `-m integration` | **4** | **4** | **0** | Executado em 29/11/2026 contra a Olho Vivo (seção 5) |
 
-**365 testes automatizados aprovados de 365** nos níveis que rodam no CI (178 + 159 + 28), além de **4 de 4** no teste de contrato contra a API Olho Vivo real (total de **369/369**). Nenhum teste instável: a suíte do Playwright rodou várias vezes seguidas, com Node 22 e Node 24, sem falha nem nova tentativa, e também passa no job de aceitação do CI.
+**365 testes automatizados aprovados de 365** nos níveis que rodam no CI (178 + 159 + 28), além de **4 de 4** no teste de contrato contra a API Olho Vivo real (total de **369/369**). Esses são os números da execução de 29/11. Com a nova interface do totem, o frontend passou a ter 190 testes, e a [seção 8](#8-atualização-de-02122026-nova-interface-do-totem) traz os números atuais. Nenhum teste instável: a suíte do Playwright rodou várias vezes seguidas, com Node 22 e Node 24, sem falha nem nova tentativa, e também passa no job de aceitação do CI.
 
 ## 2. Resultados por nível
 
@@ -147,6 +147,33 @@ Os nove defeitos encontrados antes da entrega (D1 a D9) foram corrigidos. A colu
 ```bash
 cd backend && pytest --cov --junitxml=pytest.xml          # 178 testes, 97%
 cd backend && pytest -m integration -v                     # contrato real (precisa de SPTRANS_TOKEN e rede liberada)
-cd frontend && npm run test:cobertura                      # 159 testes, 93,8%
+cd frontend && npm run test:cobertura                      # 190 testes, 94,7%
 cd frontend && PYTHON=../backend/.venv/bin/python npm run test:e2e   # 28 cenários
 ```
+
+## 8. Atualização de 02/12/2026: nova interface do totem
+
+A nova interface do totem (PR #128) mudou a tela inicial e o detalhe da linha e trouxe código novo: a lista que gira na tela inicial, o arraste para rolar e a cor de cada linha pela área da SPTrans. Os testes foram ajustados à tela nova e ganharam arquivos para essas partes. O backend e a suíte de aceitação não mudaram.
+
+| Nível | Ferramenta | Testes | Aprovados | Cobertura |
+| :--- | :--- | ---: | ---: | :--- |
+| Unitário (backend) | pytest | 138 | 138 | |
+| Integração (backend) | pytest | 40 | 40 | |
+| **Total backend** | pytest | **178** | **178** | **97%** das linhas de `app/` |
+| Unitário (frontend) | Vitest | 115 | 115 | |
+| Integração (frontend) | Vitest | 75 | 75 | |
+| **Total frontend** | Vitest | **190** | **190** | **94,7%** das linhas de `src/` (84,8% ramos · 92,1% funções) |
+| **Aceitação ponta a ponta** | Playwright | **28** | **28** | |
+
+**396 testes automatizados aprovados de 396** nos níveis que rodam no CI (178 + 190 + 28): 253 unitários, 115 de integração e 28 de aceitação.
+
+| Arquivo | Nível | Antes | Agora | O que mudou |
+| :--- | :--- | ---: | ---: | :--- |
+| `ListaCiclica.test.jsx` | Unitário | | 11 | Novo: giro pelas setas, pela roda do mouse e pelo arraste, volta automática ao primeiro item e clique ignorado depois de arrastar |
+| `coresLinha.test.js` | Unitário | | 11 | Novo: cor de cada linha pela área da SPTrans |
+| `useArrastarParaRolar.test.jsx` | Unitário | | 4 | Novo: arraste com o mouse, limiar de movimento e ponteiros ignorados |
+| `componentes.test.jsx` | Unitário | 19 | 20 | Um teste a mais |
+| `TelaInicio.test.jsx` | Integração | 25 | 28 | Ajustado à lista nova da tela inicial |
+| `TelaDetalheLinha.test.jsx` | Integração | 30 | 31 | Ajustado ao novo cabeçalho do detalhe |
+
+Cobertura por pasta (linhas): `hooks` 100% · `componentes` 98,2% · `telas` 94,3% · `servicos` 90,3%. O cenário 06.1 do Playwright foi ajustado porque a tela nova mostra no máximo três ônibus e o próximo aparece só em minutos.
