@@ -427,8 +427,7 @@ export function TelaDetalheLinha({
           <div>
             {/* Na tela só o nome do destino; "Destino:" fica para leitores de tela */}
             <h2 id="line-title">
-              <span className="sr-only">Destino: </span>
-              {towards}
+              <span className="sr-only">Destino:</span> {towards}
             </h2>
             {from && to && (
               <div className="sr-only">
@@ -663,7 +662,6 @@ export function TelaDetalheLinha({
               </dd>
             </div>
           </dl>
-
         </aside>
       </div>
     </section>

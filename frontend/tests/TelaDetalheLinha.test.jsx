@@ -124,7 +124,9 @@ describe('TelaDetalheLinha (ISS-17 / US06 / US07)', () => {
     expect(screen.queryByText('5º veículo')).not.toBeInTheDocument()
     expect(itens[1]).toHaveTextContent('14:45')
     // O diagrama também não desenha mais de 3 ônibus
-    expect(container.querySelectorAll('.line-bus').length).toBeLessThanOrEqual(3)
+    expect(container.querySelectorAll('.line-bus').length).toBeLessThanOrEqual(
+      3
+    )
   })
 
   it('carrega dinamicamente as paradas da linha via listarParadasDaLinha', async () => {
