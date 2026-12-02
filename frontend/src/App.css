@@ -14,20 +14,22 @@
   flex-direction: column;
 }
 
-@media print {
-  .viasp-app {
-    min-height: auto;
-    display: block;
-  }
-  .viasp-cabecalho-totem {
-    position: static !important;
-  }
+/* Tela da rota: a página não rola; cada área rola por dentro (itinerário) */
+.viasp-app--altura-fixa {
+  height: calc(100vh / var(--ui-escala));
+  height: calc(100dvh / var(--ui-escala));
 }
 
-/* Totem em pé (ex.: 1080×1920): botões e rodapé sem quebra de linha */
-@media (orientation: portrait) and (min-height: 1100px) {
-  .viasp-cabecalho-totem__btn-util,
-  .viasp-rodape-totem span {
-    white-space: nowrap;
+.viasp-app--altura-fixa .viasp-app__conteudo {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+@media print {
+  .viasp-app,
+  .viasp-app--altura-fixa {
+    min-height: auto;
+    height: auto;
+    display: block;
   }
 }

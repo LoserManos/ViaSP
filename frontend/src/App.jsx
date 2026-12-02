@@ -1,5 +1,4 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import { CabecalhoTotem } from './componentes/layout/CabecalhoTotem'
 import { RodapeTotem } from './componentes/layout/RodapeTotem'
 import { AvisoInatividade } from './componentes/feedback/AvisoInatividade'
 import { useInatividade } from './hooks/useInatividade'
@@ -43,8 +42,6 @@ function App({
   const [versaoReset, setVersaoReset] = useState(0)
   const [inicioComInteracao, setInicioComInteracao] = useState(false)
   const modoDev = import.meta.env.DEV && !estaUsandoMocks()
-  // Totem em pé (ex.: 1080×1920) usa layout vertical e escala maior
-  const [retrato, setRetrato] = useState(false)
 
   // Escala a interface inteira conforme a resolução da tela, para que telas
   // grandes não fiquem com tudo pequeno. Referência: 1440×900 deitado e
@@ -63,14 +60,13 @@ function App({
         '--ui-escala',
         escala.toFixed(3)
       )
-      setRetrato(emPe)
     }
     atualizar()
     window.addEventListener('resize', atualizar)
     return () => window.removeEventListener('resize', atualizar)
   }, [])
 
-  // Nome da parada no cabeçalho vem do backend; se falhar, o logo mostra o subtítulo padrão
+  // Nome da parada no rodapé vem do backend; se falhar, o rodapé mostra só o logo e o relógio
   useEffect(() => {
     let ativo = true
     obterTotem()
@@ -123,6 +119,9 @@ function App({
     aoExpirar: voltarPorInatividade,
   })
 
+  const nomeParadaCompleto =
+    parada && [parada.nome, parada.endereco].filter(Boolean).join(' — ')
+
   const trocarParada = (totem) => {
     setParada(totem.parada)
     setVersaoParada((versao) => versao + 1)
@@ -132,20 +131,16 @@ function App({
 
   return (
     <>
-      <div className="viasp-app">
-        {/* Cabeçalho fixo do totem */}
-        <CabecalhoTotem
-          nomeParada={
-            parada && [parada.nome, parada.endereco].filter(Boolean).join(' — ')
-          }
-        />
-
+      <div
+        className={`viasp-app ${
+          navegacao.tela === 'detalhe' ? 'viasp-app--altura-fixa' : ''
+        }`}
+      >
         {/* Conteúdo dinâmico renderizado de acordo com o estado ativo */}
         <main className="viasp-app__conteudo">
           {navegacao.tela === 'inicio' && (
             <TelaInicio
               key={`${versaoParada}-${versaoReset}`}
-              retrato={retrato}
               aoAlterarInteracao={setInicioComInteracao}
               aoSelecionarLinha={irParaDetalhe}
               aoAbrirMapa={() => irParaMapa('inicio')}
@@ -173,8 +168,8 @@ function App({
           )}
         </main>
 
-        {/* Rodapé fixo com horário e dados em tempo real SPTrans */}
-        <RodapeTotem />
+        {/* Rodapé fixo em todas as telas: logo, ponto e horário (não há cabeçalho no topo) */}
+        <RodapeTotem nomeParada={nomeParadaCompleto} />
       </div>
 
       {inatividade.emAviso && (

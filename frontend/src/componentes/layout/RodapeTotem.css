@@ -1,23 +1,37 @@
+/* Rodapé fixo: logo, endereço do ponto e relógio (em todas as telas) */
 .viasp-rodape-totem {
+  position: sticky;
+  bottom: 0;
+  z-index: 100;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: var(--espacamento-md);
   padding: 12px var(--espacamento-md);
+  min-height: 64px;
   background-color: var(--cor-superficie);
   border-top: 1px solid var(--cor-borda);
-  min-height: 52px;
   color: var(--cor-texto-secundario);
   font-family: var(--fonte-padrao);
   font-size: var(--tamanho-texto-pequeno);
   user-select: none;
 }
 
-.viasp-rodape-totem__esquerda {
+.viasp-rodape-totem__ponto {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.85rem;
+  line-height: 1.3;
+  color: var(--cor-texto-secundario);
+}
+
+.viasp-rodape-totem__relogio {
+  margin-left: auto;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: var(--espacamento-xs);
   color: var(--cor-texto-principal);
-  font-weight: var(--peso-semibold);
+  font-weight: var(--peso-bold);
 }
 
 .viasp-rodape-totem__icone-relogio {
@@ -25,52 +39,12 @@
 }
 
 .viasp-rodape-totem__hora {
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
   letter-spacing: -0.2px;
 }
 
-.viasp-rodape-totem__direita {
-  display: flex;
-  align-items: center;
-  gap: var(--espacamento-xs);
-}
-
-.viasp-rodape-totem__ponto-vivo {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background-color: var(--cor-sucesso);
-  box-shadow: 0 0 0 3px var(--cor-sucesso-fundo);
-  animation: viasp-pulso-status 2s infinite ease-in-out;
-}
-
-@keyframes viasp-pulso-status {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.15);
-    opacity: 0.8;
-  }
-}
-
-.viasp-rodape-totem__divisor {
-  color: var(--cor-borda-forte);
-}
-
-.viasp-rodape-totem__sptrans-nome {
-  color: var(--cor-marca);
-  font-weight: var(--peso-bold);
-  letter-spacing: 0.5px;
-}
-
-@media (max-width: 520px) {
+@media print {
   .viasp-rodape-totem {
-    flex-direction: column;
-    gap: var(--espacamento-xs);
-    padding: 10px var(--espacamento-sm);
-    text-align: center;
+    position: static;
   }
 }

@@ -7,6 +7,7 @@ import {
   obterPrevisoes,
   calcularTempoEsperaMinutos,
 } from '../servicos/api'
+import { coresDaLinha } from '../servicos/coresLinha'
 import './TelaMapa.css'
 
 /**
@@ -257,9 +258,11 @@ export function TelaMapa({
                       >
                         <span className="route-text">
                           <span
-                            className={`tela-mapa__linha-badge tela-mapa__linha-badge--${
-                              l.corBadge || 'vermelha'
-                            }`}
+                            className="tela-mapa__linha-badge"
+                            style={{
+                              backgroundColor: coresDaLinha(l.numero).fundo,
+                              color: coresDaLinha(l.numero).texto,
+                            }}
                           >
                             {l.numero}
                           </span>

@@ -21,6 +21,26 @@
   --cor-linha-verde: #059669;
   --cor-linha-laranja: #d97706;
 
+  /* Cores das áreas operacionais da SPTrans (1º dígito da linha) e texto legível sobre cada uma */
+  --cor-area-1: #84cc16; /* Noroeste: verde-claro */
+  --cor-area-1-texto: #0f172a;
+  --cor-area-2: #1e3a8a; /* Norte: azul-escuro */
+  --cor-area-2-texto: #ffffff;
+  --cor-area-3: #facc15; /* Nordeste: amarelo */
+  --cor-area-3-texto: #0f172a;
+  --cor-area-4: #dc2626; /* Leste: vermelho */
+  --cor-area-4-texto: #ffffff;
+  --cor-area-5: #166534; /* Sudeste: verde-escuro */
+  --cor-area-5-texto: #ffffff;
+  --cor-area-6: #38bdf8; /* Sul: azul-claro */
+  --cor-area-6-texto: #0f172a;
+  --cor-area-7: #881337; /* Sudoeste: vinho */
+  --cor-area-7-texto: #ffffff;
+  --cor-area-8: #ea580c; /* Oeste: laranja */
+  --cor-area-8-texto: #ffffff;
+  --cor-area-0: #475569; /* Área desconhecida */
+  --cor-area-0-texto: #ffffff;
+
   /* Fundo e Superfícies */
   --cor-fundo: #f3f5f7;
   --cor-superficie: #ffffff;

@@ -1,12 +1,17 @@
 import { useState, useEffect } from 'react'
 import { Icone } from '../comuns/Icone'
+import { LogoViaSP } from '../comuns/LogoViaSP'
 import './RodapeTotem.css'
 
 /**
- * Rodapé inferior do Totem.
- * Exibe o relógio atualizado dinamicamente e a indicação de dados em tempo real da SPTrans.
+ * Rodapé fixo do Totem, igual em todas as telas: logo do viaSP, nome e
+ * endereço do ponto onde o totem está instalado e o relógio.
+ * (Substitui o antigo cabeçalho do topo.)
+ *
+ * @param {object} props
+ * @param {string} [props.nomeParada] - Nome e endereço do ponto (vem de `/api/totem`).
  */
-export function RodapeTotem() {
+export function RodapeTotem({ nomeParada }) {
   const [horaAtual, setHoraAtual] = useState(() =>
     new Date().toLocaleTimeString('pt-BR', {
       hour: '2-digit',
@@ -30,27 +35,21 @@ export function RodapeTotem() {
 
   return (
     <footer className="viasp-rodape-totem" role="contentinfo">
-      <div className="viasp-rodape-totem__esquerda">
+      <LogoViaSP tamanho="pequeno" mostrarSubtitulo={false} />
+      {nomeParada && (
+        <span className="viasp-rodape-totem__ponto">{nomeParada}</span>
+      )}
+      <div
+        className="viasp-rodape-totem__relogio"
+        role="status"
+        aria-label={`Horário atual: ${horaAtual}`}
+      >
         <Icone
           nome="relogio"
           tamanho="1.25rem"
           className="viasp-rodape-totem__icone-relogio"
         />
-        <span
-          className="viasp-rodape-totem__hora"
-          aria-label={`Horário atual: ${horaAtual}`}
-        >
-          {horaAtual}
-        </span>
-      </div>
-
-      <div className="viasp-rodape-totem__direita">
-        <span className="viasp-rodape-totem__ponto-vivo" aria-hidden="true" />
-        <span>Dados em tempo real</span>
-        <span className="viasp-rodape-totem__divisor" aria-hidden="true">
-          •
-        </span>
-        <strong className="viasp-rodape-totem__sptrans-nome">SPTrans</strong>
+        <span className="viasp-rodape-totem__hora">{horaAtual}</span>
       </div>
     </footer>
   )

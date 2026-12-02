@@ -12,18 +12,13 @@ import {
   extrairErroDePrevisao,
   normalizarErro,
 } from '../servicos/erro'
+import { coresDaLinha } from '../servicos/coresLinha'
+import { useArrastarParaRolar } from '../hooks/useArrastarParaRolar'
 import './TelaDetalheLinha.css'
 
 const MIN_PER_STOP = 2.5
-
-const busRoutes = {
-  '106A-10': { color: '#e5223a' },
-  '8012-10': { color: '#e5223a' },
-  '875A-10': { color: '#2563eb' },
-  '175P-10': { color: '#059669' },
-  '917H-10': { color: '#d97706' },
-  '775P-10': { color: '#2563eb' },
-}
+// Quantos ônibus a caminho aparecem na tela (painel e diagrama)
+const MAX_ONIBUS_EXIBIDOS = 3
 
 const clockIn = (min) => {
   if (min === null || min === undefined || isNaN(min)) return ''
@@ -62,6 +57,32 @@ export function TelaDetalheLinha({
   const [agora, setAgora] = useState(() => Date.now())
   const [timestampPrevisao, setTimestampPrevisao] = useState(() => Date.now())
   const ultimaPrevisaoRef = useRef(null)
+
+  // Itinerário em caixa de altura fixa: rola por dentro (dedo, roda ou arrastando com o
+  // mouse) para o painel do próximo ônibus ficar sempre à vista
+  const itinerarioRef = useRef(null)
+  const itinerarioCentradoRef = useRef(null)
+  const arrastarItinerario = useArrastarParaRolar()
+
+  // Toda vez que a tela abre, centraliza o itinerário na parada do totem ("Você está aqui").
+  // Roda uma vez por abertura/linha: a atualização das previsões não mexe na rolagem.
+  useEffect(() => {
+    const caixa = itinerarioRef.current
+    if (!caixa) return
+    const chave = `${linhaAtiva?.codigo ?? code}-${linhaAtiva?.sentido ?? ''}`
+    if (itinerarioCentradoRef.current === chave) return
+    const aqui = caixa.querySelector('.line-stop.here')
+    if (!aqui) return
+    itinerarioCentradoRef.current = chave
+    const retanguloAqui = aqui.getBoundingClientRect()
+    const centroAqui =
+      retanguloAqui.top -
+      caixa.getBoundingClientRect().top +
+      caixa.scrollTop +
+      retanguloAqui.height / 2
+    // O navegador limita ao começo/fim da lista quando a parada está perto das pontas
+    caixa.scrollTop = Math.max(0, centroAqui - caixa.clientHeight / 2)
+  })
 
   // Timer de contagem regressiva local (ISS-18.3)
   useEffect(() => {
@@ -302,12 +323,9 @@ export function TelaDetalheLinha({
   const stops = stopsBase
   const towards = to
 
-  // Cor da linha: busca nas rotas conhecidas, na badge da linha ou default escuro
-  const color =
-    busRoutes[code]?.color ??
-    (linhaAtiva?.corBadge
-      ? `var(--cor-linha-${linhaAtiva.corBadge})`
-      : '#e5223a')
+  // Cor da linha: a da área da SPTrans (1º dígito do número), igual à da lista
+  const coresLinha = coresDaLinha(code)
+  const color = coresLinha.fundo
 
   // Processa as previsões reais vindas da SPTrans com contagem regressiva local (ISS-18.3)
   const minutosDecorridos = Math.max(
@@ -336,6 +354,8 @@ export function TelaDetalheLinha({
   })
 
   previsoesProcessadas.sort((a, b) => a.minutos - b.minutos)
+  // Mostra no máximo os 3 próximos ônibus (próximo, "Depois" e 3º veículo); os demais ficam de fora
+  previsoesProcessadas.splice(MAX_ONIBUS_EXIBIDOS)
 
   const primeiraPrevisao = previsoesProcessadas[0] || null
   const firstEta = primeiraPrevisao ? primeiraPrevisao.minutos : null
@@ -384,7 +404,7 @@ export function TelaDetalheLinha({
     <section
       className="map-section line-screen"
       aria-labelledby="line-title"
-      style={{ '--line-color': color }}
+      style={{ '--line-color': color, '--line-text': coresLinha.texto }}
     >
       <div className="section-header line-header">
         <button
@@ -405,10 +425,10 @@ export function TelaDetalheLinha({
             {code}
           </span>
           <div>
-            <div className="section-label">
-              <Icon name="route" size={19} /> Linha de ônibus
-            </div>
-            <h2 id="line-title">Destino: {towards}</h2>
+            {/* Na tela só o nome do destino; "Destino:" fica para leitores de tela */}
+            <h2 id="line-title">
+              <span className="sr-only">Destino:</span> {towards}
+            </h2>
             {from && to && (
               <div className="sr-only">
                 Sentido: {from} → {to}
@@ -416,11 +436,26 @@ export function TelaDetalheLinha({
             )}
           </div>
         </div>
+
+        {/* Logo abaixo de "Voltar | linha", para ficar sempre à mão */}
+        <button
+          type="button"
+          className="detail-cta line-header-mapa"
+          onClick={handlerMap}
+        >
+          <Icon name="mapa" size={20} /> Ver linha no mapa
+        </button>
       </div>
 
       <div className="map-body line-body">
         {/* Diagrama Interativo do Itinerário */}
-        <div className="line-diagram-wrap">
+        <div
+          className="line-diagram-wrap"
+          ref={itinerarioRef}
+          tabIndex={0}
+          aria-label="Itinerário da linha (role para ver todas as paradas)"
+          {...arrastarItinerario}
+        >
           <div className="line-diagram-head">
             <span>
               {stops.length} paradas · {stops[0]?.name} → {towards}
@@ -569,9 +604,6 @@ export function TelaDetalheLinha({
                   {firstEta}
                   <small> min</small>
                 </strong>
-                <span>
-                  Sentido <b>{towards}</b> · às {firstHorario}
-                </span>
               </>
             ) : carregandoPrevisao ? (
               <span>Carregando previsão...</span>
@@ -630,10 +662,6 @@ export function TelaDetalheLinha({
               </dd>
             </div>
           </dl>
-
-          <button type="button" className="detail-cta" onClick={handlerMap}>
-            Ver linha no mapa <Icon name="arrow" size={18} />
-          </button>
         </aside>
       </div>
     </section>

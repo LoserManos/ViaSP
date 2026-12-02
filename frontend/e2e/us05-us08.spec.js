@@ -59,13 +59,13 @@ test.describe('US06: previsão de chegada dos próximos ônibus', () => {
     await expect(
       painel(page).getByText('PRÓXIMO ÔNIBUS NESTA PARADA', { exact: false })
     ).toBeVisible()
-    await expect(painel(page).getByText('14:00')).toBeVisible()
+    // A tela mostra no máximo três ônibus: o próximo, "Depois" e o 3º
+    await expect(painel(page).getByText('22 min')).toBeVisible()
     const texto = await painel(page).innerText()
-    const horarios = ['13:26', '13:36', '13:47', '14:00'].map((h) =>
-      texto.indexOf(h)
-    )
-    expect(horarios.every((i) => i >= 0)).toBeTruthy()
-    expect([...horarios].sort((a, b) => a - b)).toEqual(horarios)
+    const tempos = ['1 min', '11 min', '22 min'].map((t) => texto.indexOf(t))
+    expect(tempos.every((i) => i >= 0)).toBeTruthy()
+    expect([...tempos].sort((a, b) => a - b)).toEqual(tempos)
+    expect(texto.indexOf('13:36')).toBeLessThan(texto.indexOf('13:47'))
   })
 
   test('US06 (06.2): as previsões se atualizam sozinhas a cada 30 s', async ({

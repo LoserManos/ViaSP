@@ -118,13 +118,16 @@ describe('Componente: ItemLinha (ISS-15.1)', () => {
     destino: 'Aeroporto Congonhas',
   }
 
-  it('mostra número, destino e sentido da linha', () => {
+  it('mostra número e destino; o sentido fica só no rótulo acessível', () => {
     render(<ItemLinha linha={linha} aoSelecionar={() => {}} />)
 
     expect(screen.getByText('8012-10')).toBeInTheDocument()
     expect(screen.getByText('Aeroporto Congonhas')).toBeInTheDocument()
+    expect(screen.queryByText(/^Sentido:/)).not.toBeInTheDocument()
     expect(
-      screen.getByText('Sentido: Cidade Universitária → Aeroporto Congonhas')
+      screen.getByRole('button', {
+        name: /sentido Cidade Universitária → Aeroporto Congonhas/,
+      })
     ).toBeInTheDocument()
   })
 
@@ -145,7 +148,7 @@ describe('Componente: ItemLinha (ISS-15.1)', () => {
     expect(aoSelecionar).toHaveBeenCalledWith(linha)
   })
 
-  it('exibe origem → destino mesmo quando linha.sentido for um número (evita exibir o dígito 2)', () => {
+  it('usa origem → destino no rótulo mesmo quando linha.sentido for um número (evita o dígito 2)', () => {
     const linhaComSentidoNumerico = {
       codigo: 1004,
       numero: '917H-10',
@@ -158,7 +161,9 @@ describe('Componente: ItemLinha (ISS-15.1)', () => {
     )
 
     expect(
-      screen.getByText('Sentido: Terminal Sacomã → Terminal Pirituba')
+      screen.getByRole('button', {
+        name: /sentido Terminal Sacomã → Terminal Pirituba$/,
+      })
     ).toBeInTheDocument()
     // Garante que o número 2 do sentido não é exibido isolado
     expect(screen.queryByText(/^2$/)).not.toBeInTheDocument()
@@ -201,14 +206,27 @@ describe('Componente: CabecalhoTotem', () => {
 })
 
 describe('Componente: RodapeTotem', () => {
-  it('exibe o relógio e a indicação de dados em tempo real da SPTrans', () => {
+  it('mostra o logo, o ponto do totem e o relógio (no lugar do antigo cabeçalho)', () => {
+    render(<RodapeTotem nomeParada="Av. Paulista, 2027 — Conjunto Nacional" />)
+
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument()
+    expect(screen.getByText('SP')).toBeInTheDocument()
+    expect(
+      screen.getByText('Av. Paulista, 2027 — Conjunto Nacional')
+    ).toBeInTheDocument()
+    expect(screen.getByText(/^\d{2}:\d{2}$/)).toBeInTheDocument()
+    expect(
+      screen.getByRole('status', { name: /horário atual: \d{2}:\d{2}/i })
+    ).toBeInTheDocument()
+    // O rodapé antigo com "Dados em tempo real · SPTrans" saiu
+    expect(screen.queryByText('Dados em tempo real')).not.toBeInTheDocument()
+  })
+
+  it('sem o nome do ponto, mostra só o logo e o relógio', () => {
     render(<RodapeTotem />)
 
-    expect(screen.getByText('Dados em tempo real')).toBeInTheDocument()
-    expect(screen.getByText('SPTrans')).toBeInTheDocument()
-    // O relógio exibe o horário formatado (ex: HH:MM)
-    const horaRegex = /^\d{2}:\d{2}$/
-    expect(screen.getByText(horaRegex)).toBeInTheDocument()
+    expect(screen.getByText('SP')).toBeInTheDocument()
+    expect(screen.getByText(/^\d{2}:\d{2}$/)).toBeInTheDocument()
   })
 })
 

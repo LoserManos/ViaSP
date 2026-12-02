@@ -12,15 +12,8 @@
 .viasp-tela-inicio__hero {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: var(--espacamento-xs) 0;
-}
-
-.viasp-tela-inicio__tag {
-  color: var(--cor-marca);
-  font-size: 0.85rem;
-  font-weight: var(--peso-bold);
-  letter-spacing: 0.08em;
+  gap: 4px;
+  padding: var(--espacamento-xs) 0 0;
 }
 
 /* 2. Barra de Busca e Botão de Voz */
@@ -158,25 +151,37 @@
   text-align: center;
 }
 
-/* 3. Banner "Ver Mapa" */
+/* 3. Banner "Ver mapa": mesma tipografia do botão "Falar destino" */
 .viasp-tela-inicio__mapa-banner {
   background-color: var(--cor-superficie);
   border: 1px solid var(--cor-borda);
   border-radius: var(--raio-borda-lg);
-  padding: var(--espacamento-sm) var(--espacamento-md);
+  padding: 10px var(--espacamento-sm) 10px 10px;
+  min-height: var(--alvo-toque-minimo);
   display: flex;
   align-items: center;
   gap: var(--espacamento-sm);
   cursor: pointer;
   box-shadow: var(--sombra-card);
+  font-family: var(--fonte-padrao);
   transition:
     transform 0.1s ease,
-    border-color 0.15s ease;
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .viasp-tela-inicio__mapa-banner:hover {
-  border-color: #2563eb;
-  transform: translateY(-1px);
+  border-color: #bfdbfe;
+  box-shadow: var(--sombra-elevada);
+}
+
+.viasp-tela-inicio__mapa-banner:active {
+  transform: scale(0.99);
+}
+
+.viasp-tela-inicio__mapa-banner:focus-visible {
+  outline: 4px solid var(--cor-foco);
+  outline-offset: 3px;
 }
 
 .viasp-tela-inicio__mapa-banner-icone {
@@ -184,31 +189,36 @@
   height: 48px;
   border-radius: var(--raio-borda-md);
   background-color: #eff6ff;
-  color: #2563eb;
+  color: var(--cor-linha-azul);
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .viasp-tela-inicio__mapa-banner-texto {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.viasp-tela-inicio__mapa-banner-texto strong {
-  font-size: var(--tamanho-texto-destaque);
   color: var(--cor-texto-principal);
 }
 
-.viasp-tela-inicio__mapa-banner-texto span {
-  font-size: var(--tamanho-texto-pequeno);
+.viasp-tela-inicio__mapa-banner-seta {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--cor-superficie-hover);
   color: var(--cor-texto-secundario);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
-.viasp-tela-inicio__mapa-banner-seta {
-  font-size: 1.75rem;
-  color: var(--cor-texto-muted);
+.viasp-tela-inicio__mapa-banner:hover .viasp-tela-inicio__mapa-banner-seta {
+  background-color: #eff6ff;
+  color: var(--cor-linha-azul);
 }
 
 /* 4. Cartão Principal do Ponto */
@@ -219,14 +229,14 @@
   flex-direction: column;
   gap: var(--espacamento-md);
   background-color: var(--cor-superficie) !important;
+  box-shadow: var(--sombra-card);
 }
 
 .viasp-tela-inicio__ponto-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  padding-bottom: var(--espacamento-sm);
-  border-bottom: 1px solid var(--cor-borda);
+  gap: var(--espacamento-sm);
 }
 
 .viasp-tela-inicio__ponto-tag {
@@ -250,7 +260,7 @@
 .viasp-tela-inicio__ponto-status {
   background-color: var(--cor-sucesso-fundo);
   color: var(--cor-sucesso-texto);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: var(--peso-bold);
   padding: 6px 14px;
   border-radius: var(--raio-borda-full);
@@ -276,31 +286,6 @@
   color: var(--cor-texto-muted);
   letter-spacing: 0.05em;
   padding: 0 var(--espacamento-xs);
-}
-
-.viasp-tela-inicio__linhas-lista {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacamento-xs);
-}
-
-.viasp-tela-inicio__ver-todas {
-  background: transparent;
-  border: none;
-  color: var(--cor-marca);
-  font-size: var(--tamanho-texto-destaque);
-  font-weight: var(--peso-bold);
-  cursor: pointer;
-  padding: var(--espacamento-sm) 0;
-  text-align: center;
-  border-top: 1px solid var(--cor-borda);
-  margin-top: var(--espacamento-xs);
-  transition: color 0.15s ease;
-}
-
-.viasp-tela-inicio__ver-todas:hover {
-  text-decoration: underline;
-  color: var(--cor-marca-hover);
 }
 
 /* Spinner e Carregando */
@@ -344,15 +329,5 @@
 
   .viasp-tela-inicio__ponto-card {
     flex: 1;
-  }
-
-  .viasp-tela-inicio__linhas-lista {
-    flex: 1;
-  }
-
-  .viasp-tela-inicio__linhas-lista .viasp-item-linha {
-    flex: 1;
-    min-height: 80px;
-    max-height: 112px;
   }
 }

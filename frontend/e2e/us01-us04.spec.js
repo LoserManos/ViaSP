@@ -25,13 +25,16 @@ test.describe('US01: linhas disponíveis no ponto e seus sentidos', () => {
     await expect(page.getByText('702C-10').first()).toBeVisible()
   })
 
-  test('US01 (01.2): cada linha mostra o sentido, de origem a destino', async ({
+  test('US01 (01.2): cada linha informa o sentido, de origem a destino', async ({
     page,
   }) => {
     await abrirTotem(page)
 
+    // O sentido saiu do texto visível da lista e fica no rótulo acessível da linha
     await expect(
-      page.getByText('Sentido: JD. BONFIGLIOLI → METRÔ BELÉM')
+      page.getByRole('button', {
+        name: /sentido JD\. BONFIGLIOLI → METRÔ BELÉM/i,
+      })
     ).toBeVisible()
   })
 

@@ -238,33 +238,14 @@
   font-weight: 800;
   padding: 4px 10px;
   border-radius: 6px;
-  color: #ffffff !important;
-  background-color: var(--cor-marca, #e5273f);
+  /* Fundo e texto vêm da área da linha (coresDaLinha) */
+  color: var(--cor-area-0-texto);
+  background-color: var(--cor-area-0);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   white-space: nowrap;
   line-height: 1.2;
-}
-
-.tela-mapa__linha-badge--vermelha {
-  background-color: var(--cor-linha-vermelha, #e5223a);
-  color: #ffffff !important;
-}
-
-.tela-mapa__linha-badge--azul {
-  background-color: var(--cor-linha-azul, #2563eb);
-  color: #ffffff !important;
-}
-
-.tela-mapa__linha-badge--verde {
-  background-color: var(--cor-linha-verde, #059669);
-  color: #ffffff !important;
-}
-
-.tela-mapa__linha-badge--laranja {
-  background-color: var(--cor-linha-laranja, #d97706);
-  color: #ffffff !important;
 }
 
 .route-sentido {

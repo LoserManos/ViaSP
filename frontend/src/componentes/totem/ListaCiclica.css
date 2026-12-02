@@ -1,0 +1,98 @@
+.viasp-lista-ciclica {
+  --lista-altura-item: 88px;
+  --lista-espaco: var(--espacamento-xs);
+  --lista-passo: calc(var(--lista-altura-item) + var(--lista-espaco));
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-sm);
+}
+
+.viasp-lista-ciclica__janela {
+  position: relative;
+  outline: none;
+}
+
+/* Janela fixa: sempre a altura de N itens */
+.viasp-lista-ciclica__janela--ciclica {
+  height: calc(
+    var(--lista-visiveis) * var(--lista-altura-item) +
+      (var(--lista-visiveis) - 1) * var(--lista-espaco)
+  );
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+
+.viasp-lista-ciclica__janela--ciclica:active {
+  cursor: grabbing;
+}
+
+.viasp-lista-ciclica__trilho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lista-espaco);
+  will-change: transform;
+  transition: opacity 0.18s ease;
+}
+
+.viasp-lista-ciclica__trilho--animando {
+  transition:
+    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.18s ease;
+}
+
+/* Volta automática ao início: some, troca e reaparece */
+.viasp-lista-ciclica__trilho--sumindo {
+  opacity: 0;
+}
+
+.viasp-lista-ciclica__janela--ciclica .viasp-lista-ciclica__item {
+  height: var(--lista-altura-item);
+  flex-shrink: 0;
+}
+
+.viasp-lista-ciclica__janela--ciclica .viasp-lista-ciclica__item > * {
+  height: 100%;
+}
+
+.viasp-lista-ciclica__dica {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--cor-texto-secundario);
+  font-family: var(--fonte-padrao);
+  font-size: var(--tamanho-texto-pequeno);
+  font-weight: var(--peso-semibold);
+}
+
+.viasp-lista-ciclica__dica svg {
+  animation: viasp-dica-arraste 1.6s ease-in-out infinite;
+}
+
+@keyframes viasp-dica-arraste {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viasp-lista-ciclica__trilho,
+  .viasp-lista-ciclica__trilho--animando {
+    transition: none;
+  }
+  .viasp-lista-ciclica__dica svg {
+    animation: none;
+  }
+}
+
+/* Totem em pé: itens um pouco mais altos */
+@media (orientation: portrait) and (min-height: 1100px) {
+  .viasp-lista-ciclica {
+    --lista-altura-item: 92px;
+  }
+}
