@@ -136,7 +136,6 @@ function App({
           navegacao.tela === 'detalhe' ? 'viasp-app--altura-fixa' : ''
         }`}
       >
-
         {/* Conteúdo dinâmico renderizado de acordo com o estado ativo */}
         <main className="viasp-app__conteudo">
           {navegacao.tela === 'inicio' && (

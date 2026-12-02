@@ -359,7 +359,10 @@ export function TelaInicio({
           }
         }}
       >
-        <span className="viasp-tela-inicio__mapa-banner-icone" aria-hidden="true">
+        <span
+          className="viasp-tela-inicio__mapa-banner-icone"
+          aria-hidden="true"
+        >
           <Icone nome="mapa" tamanho="1.5rem" />
         </span>
         <TextoGrande
@@ -370,7 +373,10 @@ export function TelaInicio({
         >
           Ver mapa
         </TextoGrande>
-        <span className="viasp-tela-inicio__mapa-banner-seta" aria-hidden="true">
+        <span
+          className="viasp-tela-inicio__mapa-banner-seta"
+          aria-hidden="true"
+        >
           <Icone nome="avancar" tamanho="1.25rem" />
         </span>
       </div>

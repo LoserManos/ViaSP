@@ -113,7 +113,10 @@ export function ListaCiclica({
     })
     // Garante o fim mesmo sem transitionend (ex.: animações reduzidas)
     clearTimeout(timerEncaixe.current)
-    timerEncaixe.current = setTimeout(finalizarMovimento, DURACAO_ENCAIXE_MS + 120)
+    timerEncaixe.current = setTimeout(
+      finalizarMovimento,
+      DURACAO_ENCAIXE_MS + 120
+    )
   }
 
   // Avança (+1) ou volta (-1) um item, com animação

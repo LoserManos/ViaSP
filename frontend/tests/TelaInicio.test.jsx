@@ -510,10 +510,9 @@ describe('TelaInicio: lista completa, busca por voz e limpeza (ISS-30.2)', () =>
     )
     await screen.findByText('7000-10')
 
-    fireEvent.wheel(
-      screen.getByRole('list', { name: /linhas deste ponto/i }),
-      { deltaY: 120 }
-    )
+    fireEvent.wheel(screen.getByRole('list', { name: /linhas deste ponto/i }), {
+      deltaY: 120,
+    })
 
     await waitFor(() => {
       expect(screen.queryByText('7000-10')).not.toBeInTheDocument()
@@ -530,10 +529,9 @@ describe('TelaInicio: lista completa, busca por voz e limpeza (ISS-30.2)', () =>
     )
     await screen.findByText('7000-10')
 
-    fireEvent.wheel(
-      screen.getByRole('list', { name: /linhas deste ponto/i }),
-      { deltaY: 120 }
-    )
+    fireEvent.wheel(screen.getByRole('list', { name: /linhas deste ponto/i }), {
+      deltaY: 120,
+    })
     await waitFor(() => {
       expect(screen.queryByText('7000-10')).not.toBeInTheDocument()
     })
