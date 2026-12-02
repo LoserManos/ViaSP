@@ -31,8 +31,20 @@ const visiveis = () =>
   screen.getAllByRole('listitem').map((item) => item.textContent)
 
 // Espera o encaixe terminar e a lista voltar ao repouso
+// (sem animação e sem os itens extras do movimento), não só os itens certos à vista
 const repouso = (esperado) =>
-  waitFor(() => expect(visiveis()).toEqual(esperado), { timeout: 1500 })
+  waitFor(
+    () => {
+      expect(visiveis()).toEqual(esperado)
+      expect(screen.getAllByRole('listitem', { hidden: true })).toHaveLength(
+        esperado.length
+      )
+      expect(
+        document.querySelector('.viasp-lista-ciclica__trilho--animando')
+      ).toBeNull()
+    },
+    { timeout: 1500 }
+  )
 
 const mouse = (y, extra = {}) => ({
   pointerType: 'mouse',
@@ -150,7 +162,7 @@ describe('ListaCiclica', () => {
   })
 
   it('volta sozinha ao primeiro item depois de um tempo parada', async () => {
-    const { janela, aoMover } = montar({ voltarAoInicioMs: 50 })
+    const { janela, aoMover } = montar({ voltarAoInicioMs: 300 })
     fireEvent.keyDown(janela, { key: 'ArrowDown' })
     await repouso(['B', 'C', 'D', 'E', 'F'])
 
